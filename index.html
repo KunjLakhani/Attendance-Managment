@@ -4,8 +4,8 @@
 <title>PW Attendance</title>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap");
-:root{--bg:#f1f3f8;--cd:#fff;--tx:#0f172a;--mu:#64748b;--ln:#e2e8f0;--ac:#3730a3;--acf:#fff;--acl:#e0e7ff;--P:#15803d;--Pb:#dcfce7;--H:#b45309;--Hb:#fef3c7;--L:#be123c;--Lb:#ffe4e6;--W:#475569;--Wb:#e2e8f0}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1020;--cd:#151b2e;--tx:#e8ecf5;--mu:#94a3b8;--ln:#273049;--ac:#a5b4fc;--acf:#10142a;--acl:#25295a;--P:#4ade80;--Pb:#12301f;--H:#fbbf24;--Hb:#3a2a0a;--L:#fb7185;--Lb:#3d1420;--W:#cbd5e1;--Wb:#2a3347}}
+:root{--bg:#f1f3f8;--cd:#fff;--tx:#0f172a;--mu:#64748b;--ln:#e2e8f0;--ac:#3730a3;--acf:#fff;--acl:#e0e7ff;--P:#15803d;--Pb:#dcfce7;--H:#b45309;--Hb:#fef3c7;--L:#be123c;--Lb:#ffe4e6;--W:#475569;--Wb:#e2e8f0;--A:#7f1d1d;--Ab:#fecaca}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1020;--cd:#151b2e;--tx:#e8ecf5;--mu:#94a3b8;--ln:#273049;--ac:#a5b4fc;--acf:#10142a;--acl:#25295a;--P:#4ade80;--Pb:#12301f;--H:#fbbf24;--Hb:#3a2a0a;--L:#fb7185;--Lb:#3d1420;--W:#cbd5e1;--Wb:#2a3347;--A:#fca5a5;--Ab:#4c1d1d}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:var(--cd);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
 .hd{max-width:1000px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
@@ -27,7 +27,7 @@ label{font-size:13px;color:var(--mu);display:block;margin:10px 0 4px}
 .tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}.tabs button{white-space:nowrap}.tabs .on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
-.chip.P{background:var(--Pb);color:var(--P)}.chip.H{background:var(--Hb);color:var(--H)}.chip.L{background:var(--Lb);color:var(--L)}.chip.W{background:var(--Wb);color:var(--W)}
+.chip.P{background:var(--Pb);color:var(--P)}.chip.H{background:var(--Hb);color:var(--H)}.chip.L{background:var(--Lb);color:var(--L)}.chip.W{background:var(--Wb);color:var(--W)}.chip.A{background:var(--Ab);color:var(--A)}
 .chip.Pending{outline:1.5px dashed currentColor;outline-offset:1px}.chip.Rejected{text-decoration:line-through}
 .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:12px}
 .stat div{background:var(--bg);border-radius:10px;padding:10px;text-align:center}.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--mu)}
@@ -36,7 +36,8 @@ label{font-size:13px;color:var(--mu);display:block;margin:10px 0 4px}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:center;white-space:nowrap}
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--cd)}
-td.c{font-weight:700;cursor:pointer;min-width:26px}td.P{background:var(--Pb);color:var(--P)}td.H{background:var(--Hb);color:var(--H)}td.L{background:var(--Lb);color:var(--L)}td.W{background:var(--Wb);color:var(--W)}td.Pending{outline:1.5px dashed currentColor;outline-offset:-3px}
+td.c{font-weight:700;cursor:pointer;min-width:26px}td.P{background:var(--Pb);color:var(--P)}td.H{background:var(--Hb);color:var(--H)}td.L{background:var(--Lb);color:var(--L)}td.W{background:var(--Wb);color:var(--W)}td.A{background:var(--Ab);color:var(--A)}td.Pending{outline:1.5px dashed currentColor;outline-offset:-3px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:110px}.bar{flex:1;background:var(--ac);border-radius:3px 3px 0 0;min-height:2px}.lab{display:flex;gap:2px;font-size:9px;color:var(--mu)}.lab span{flex:1;text-align:center}.hb{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.hb i{flex:1;height:10px;background:var(--bg);border-radius:6px;overflow:hidden}.hb u{display:block;height:100%;background:var(--ac)}.hb span{width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb b{width:48px;text-align:right}
 .login{text-align:center;padding:60px 16px}.login img{width:96px;height:96px;border-radius:50%;object-fit:cover}
 dialog{border:1px solid var(--ln);border-radius:14px;background:var(--cd);color:var(--tx);width:min(420px,92vw)}
 .msg{padding:10px 12px;border-radius:10px;background:var(--acl);margin-bottom:12px;font-size:14px}
@@ -48,16 +49,17 @@ dialog{border:1px solid var(--ln);border-radius:14px;background:var(--cd);color:
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,addDoc,query,where,orderBy,limit,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const ADMIN="gig.kunjlakhani98@gmail.com",A="attendance";
 const fb=initializeApp({apiKey:"AIzaSyDPqgcZCZpGtzzpmcnaLSRg3ow7qZIlsPg",authDomain:"team-attendance-4a21b.firebaseapp.com",projectId:"team-attendance-4a21b",storageBucket:"team-attendance-4a21b.firebasestorage.app",messagingSenderId:"638072926108",appId:"1:638072926108:web:746527314ff648b6bb2259"});
 const auth=getAuth(fb),db=getFirestore(fb);
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0"),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x},TODAY=()=>iso(new Date());
 const nice=s=>new Date(s+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
-const ST={Present:"P",Halfday:"H",Leave:"L",Weekoff:"W"},LB={Present:"Present",Halfday:"Half-day",Leave:"Leave",Weekoff:"Week off"};
-const chip=r=>`<span class="chip ${ST[r.status]} ${r.approval}">${LB[r.status]}</span> <span class="mu">${r.approval}</span>`;
-const S={tab:"req",date:TODAY(),status:null,reason:null,month:TODAY().slice(0,7),recs:[],pend:[],today:[],users:[],mrecs:[],msg:""};
+const ST={Present:"P",Halfday:"H",Leave:"L",Weekoff:"W",Absent:"A"},LB={Present:"Present",Halfday:"Half-day",Leave:"Leave",Weekoff:"Week off",Absent:"Absent"},MEMBER_ST=["Present","Halfday","Leave","Weekoff"];
+const okDate=(d,st)=>{const t=new Date(),a=st==="Present"?5:15,b=st==="Present"?0:15;return d>=iso(addD(t,-a))&&d<=iso(addD(t,b))};
+const chip=r=>`<span class="chip ${ST[r.status]} ${r.approval}">${LB[r.status]}</span> <span class="mu">${r.approval}${r.decisionNote?": "+esc(r.decisionNote):""}</span>`;
+const S={tab:"req",date:TODAY(),status:null,reason:null,month:TODAY().slice(0,7),recs:[],pend:[],today:[],recent:[],log:[],day:TODAY(),users:[],mrecs:[],msg:""};
 let me=null;const app=$("#app");
 const go=async()=>{try{await load()}catch(e){S.msg="Error: "+e.code+" "+e.message}render()};
 const toast=m=>{S.msg=m;render()};
@@ -79,7 +81,9 @@ async function load(){
  if(S.tab==="team"||S.tab==="rep"||!S.users.length)S.users=(await getDocs(collection(db,"users"))).docs.map(d=>d.data());
  if(S.tab==="req"){
   S.pend=(await getDocs(query(collection(db,A),where("approval","==","Pending")))).docs.map(d=>d.data()).sort((a,b)=>a.date.localeCompare(b.date));
-  S.today=(await getDocs(query(collection(db,A),where("date","==",TODAY())))).docs.map(d=>d.data())}
+  S.today=(await getDocs(query(collection(db,A),where("date","==",S.day)))).docs.map(d=>d.data());
+  S.recent=(await getDocs(query(collection(db,A),where("date",">=",iso(addD(new Date(),-3))),where("date","<=",TODAY())))).docs.map(d=>d.data())}
+ if(S.tab==="log")S.log=(await getDocs(query(collection(db,"log"),orderBy("at","desc"),limit(60)))).docs.map(d=>d.data());
  if(S.tab==="rep")S.mrecs=(await getDocs(query(collection(db,A),where("date",">=",S.month+"-01"),where("date","<=",S.month+"-31")))).docs.map(d=>d.data());
 }
 function render(){
@@ -94,8 +98,8 @@ function mem(){
  const mine=S.recs.filter(r=>r.date.startsWith(S.month)).sort((a,b)=>b.date.localeCompare(a.date));
  const cnt=k=>mine.filter(r=>r.status===k&&r.approval==="Approved").length,pn=mine.filter(r=>r.approval==="Pending").length;
  return`<div class="card"><h2>Mark attendance</h2>
- <label>Date (yesterday to 30 days ahead)</label><input type="date" value="${S.date}" min="${iso(addD(new Date(),-1))}" max="${iso(addD(new Date(),30))}" data-c="date">
- <label>Status</label><div class="tiles">${Object.keys(LB).map(k=>`<button class="tile ${sel===k?"sel":""}" data-a="pick" data-v="${k}" ${lock?"disabled":""}>${LB[k]}</button>`).join("")}</div>
+ <label>Date. Present: last 5 days up to today. Leave, half-day, week off: 15 days back to 15 days ahead.</label><input type="date" value="${S.date}" min="${iso(addD(new Date(),-15))}" max="${iso(addD(new Date(),15))}" data-c="date">
+ <label>Status</label><div class="tiles">${MEMBER_ST.map(k=>`<button class="tile ${sel===k?"sel":""}" data-a="pick" data-v="${k}" ${lock?"disabled":""}>${LB[k]}</button>`).join("")}</div>
  <label>Reason (needed for leave and half-day)</label><textarea rows="2" data-c="reason" ${lock?"disabled":""}>${esc(S.reason??(ex?ex.reason:""))}</textarea>
  ${ex?`<p class="mu">This date: ${chip(ex)}${lock?" Locked. Only your manager can change it.":""}</p>`:""}
  <div class="row" style="margin-top:12px"><button class="pri" data-a="save" ${lock?"disabled":""}>${ex?"Update request":"Send request"}</button>${ex&&!lock?`<button class="no" data-a="withdraw">Withdraw</button>`:""}</div></div>
@@ -107,45 +111,61 @@ function mem(){
 /* manager */
 const members=()=>S.users.filter(u=>u.role!=="manager"&&u.active!==false).sort((a,b)=>a.name.localeCompare(b.name));
 function mgr(){
- return`<div class="tabs">${[["req","Requests"],["rep","Reports"],["team","Team"]].map(([k,l])=>`<button class="${S.tab===k?"on":""}" data-a="tab" data-v="${k}">${l}${k==="req"&&S.pend.length?` (${S.pend.length})`:""}</button>`).join("")}</div>`+(S.tab==="req"?reqV():S.tab==="rep"?repV():teamV());
+ return`<div class="tabs">${[["req","Requests"],["rep","Reports"],["log","Log"],["team","Team"]].map(([k,l])=>`<button class="${S.tab===k?"on":""}" data-a="tab" data-v="${k}">${l}${k==="req"&&S.pend.length?` (${S.pend.length})`:""}</button>`).join("")}</div>`+(S.tab==="req"?reqV():S.tab==="rep"?repV():S.tab==="log"?logV():teamV());
 }
 function reqV(){
- const ap=S.today.filter(r=>r.approval==="Approved"),c=k=>ap.filter(r=>r.status===k).length,seen=new Set(S.today.map(r=>r.email)),miss=members().filter(u=>!seen.has(u.email));
- return`<div class="card"><h2>Today, ${nice(TODAY())}</h2><div class="stat"><div><b>${c("Present")}</b><span>Present</span></div><div><b>${c("Halfday")}</b><span>Half-day</span></div><div><b>${c("Leave")}</b><span>Leave</span></div><div><b>${c("Weekoff")}</b><span>Week off</span></div><div><b>${miss.length}</b><span>No request yet</span></div></div>
- ${miss.length?`<p class="mu">No request yet: ${miss.map(u=>esc(u.name)).join(", ")}</p>`:""}
- <button data-a="entry">Add or change an entry</button></div>
+ const d0=TODAY(),d1=iso(addD(new Date(),-1)),d2=iso(addD(new Date(),-2)),by=k=>S.today.filter(r=>r.status===k&&r.approval==="Approved"),
+  seen=new Set(S.today.map(r=>r.email)),miss=members().filter(u=>!seen.has(u.email)),pd=S.today.filter(r=>r.approval==="Pending"),
+  grp=k=>{const a=by(k);return`<div class="item"><div><b>${LB[k]} (${a.length})</b><div class="mu">${a.map(r=>esc(r.name)).join(", ")||"None"}</div></div></div>`},
+  late=members().map(u=>({u,ds:[1,2,3].map(i=>iso(addD(new Date(),-i))).filter(d=>!S.recent.some(r=>r.email===u.email&&r.date===d))})).filter(x=>x.ds.length),
+  dayBtn=(d,l)=>`<button class="${S.day===d?"pri":""}" data-a="setday" data-v="${d}">${l}</button>`;
+ return`<div class="card"><h2>Attendance on ${nice(S.day)}</h2>
+ <div class="row" style="margin-bottom:12px">${dayBtn(d0,"Today")}${dayBtn(d1,"Yesterday")}${dayBtn(d2,"Day before")}<input type="date" value="${S.day}" max="${d0}" data-c="day" style="width:auto"></div>
+ <div class="stat">${["Present","Halfday","Leave","Weekoff","Absent"].map(k=>`<div><b>${by(k).length}</b><span>${LB[k]}</span></div>`).join("")}<div><b>${pd.length}</b><span>Pending</span></div><div><b>${miss.length}</b><span>No entry</span></div></div>
+ ${["Present","Halfday","Leave","Weekoff","Absent"].map(grp).join("")}
+ <div class="item"><div><b>Pending (${pd.length})</b><div class="mu">${pd.map(r=>esc(r.name)+" ("+LB[r.status]+")").join(", ")||"None"}</div></div></div>
+ <div class="item"><div><b>No entry (${miss.length})</b><div class="mu">${miss.map(u=>esc(u.name)).join(", ")||"None"}</div></div></div>
+ <div style="margin-top:12px"><button data-a="entry">Add or change an entry</button></div></div>
+ ${late.length?`<div class="card"><h2>Not marked in the last 3 days</h2>${late.map(x=>`<div class="item"><div><b>${esc(x.u.name)}</b><div class="mu">${x.ds.slice().reverse().map(nice).join(", ")}</div></div></div>`).join("")}</div>`:""}
  <div class="card"><div class="row"><h2 class="sp">Pending requests (${S.pend.length})</h2>${S.pend.length>1?`<button class="ok" data-a="allok">Approve all</button>`:""}</div>
  ${S.pend.length?S.pend.map(r=>`<div class="item"><div><b>${esc(r.name)}</b>, ${nice(r.date)}<br>${chip(r)}${r.reason?`<div class="mu">${esc(r.reason)}</div>`:""}</div><div class="row"><button class="ok" data-a="dec" data-id="${esc(r.email+"_"+r.date)}" data-v="Approved">Approve</button><button class="no" data-a="dec" data-id="${esc(r.email+"_"+r.date)}" data-v="Rejected">Reject</button></div></div>`).join(""):`<p class="mu">Nothing waiting. All caught up.</p>`}</div>`;
 }
 function calc(){
  const[y,mo]=S.month.split("-").map(Number),n=new Date(y,mo,0).getDate(),t=TODAY(),cut=S.month<t.slice(0,7)?n:S.month===t.slice(0,7)?+t.slice(8):0;
- return{n,cut,rows:members().map(u=>{const c={Present:0,Halfday:0,Leave:0,Weekoff:0};let pend=0;
+ return{n,cut,rows:members().map(u=>{const c={Present:0,Halfday:0,Leave:0,Weekoff:0,Absent:0};let pend=0;
   S.mrecs.filter(r=>r.email===u.email).forEach(r=>{if(r.approval==="Pending")pend++;else if(r.approval==="Approved"&&+r.date.slice(8)<=cut)c[r.status]++});
-  const mk=c.Present+c.Halfday+c.Leave+c.Weekoff,base=cut-c.Weekoff;
+  const mk=c.Present+c.Halfday+c.Leave+c.Weekoff+c.Absent,base=cut-c.Weekoff;
   return{u,c,pend,un:Math.max(0,cut-mk),pct:base>0?Math.round((c.Present+c.Halfday/2)/base*1000)/10:null}})};
 }
 function repV(){
  const{n,cut,rows}=calc(),days=[...Array(n)].map((_,i)=>i+1),map={};S.mrecs.forEach(r=>map[r.email+"|"+r.date]=r);
  const tot=k=>rows.reduce((s,r)=>s+r.c[k],0),pc=rows.filter(r=>r.pct!=null),avg=pc.length?(Math.round(pc.reduce((s,r)=>s+r.pct,0)/pc.length*10)/10)+"%":"-";
- return`<div class="card"><div class="row"><h2 class="sp">Reports</h2><input type="month" value="${S.month}" data-c="rmonth" style="width:auto"></div>
+ return`<div class="card"><div class="row"><h2 class="sp">Reports</h2><button data-a="csv3">Download all entries (CSV)</button><input type="month" value="${S.month}" data-c="rmonth" style="width:auto"></div>
  <div class="stat"><div><b>${rows.length}</b><span>Members</span></div><div><b>${tot("Present")}</b><span>Present days</span></div><div><b>${tot("Halfday")}</b><span>Half-days</span></div><div><b>${tot("Leave")}</b><span>Leave days</span></div><div><b>${avg}</b><span>Team attendance</span></div></div>
  <p class="mu">Counts use approved entries up to ${cut?nice(S.month+"-"+pad(cut)):"the start of the month"}. Attendance % = (Present + half of Half-day) divided by days so far minus Week off.</p></div>
- <div class="card"><div class="row"><h2 class="sp">Member-wise</h2><button data-a="csv1">Download CSV</button></div><div class="tw"><table><tr><th>Member</th><th>Present</th><th>Half-day</th><th>Leave</th><th>Week off</th><th>Pending</th><th>No entry</th><th>Attendance</th></tr>
- ${rows.map(r=>`<tr><td>${esc(r.u.name)}</td><td>${r.c.Present}</td><td>${r.c.Halfday}</td><td>${r.c.Leave}</td><td>${r.c.Weekoff}</td><td>${r.pend}</td><td>${r.un}</td><td><b>${r.pct==null?"-":r.pct+"%"}</b></td></tr>`).join("")}</table></div></div>
- <div class="card"><div class="row"><h2 class="sp">Team grid</h2><button data-a="csv2">Download CSV</button></div><p class="mu">P present, H half-day, L leave, W week off. Dashed means pending. Tap a cell to change it.</p><div class="tw"><table><tr><th>Member</th>${days.map(d=>`<th>${d}</th>`).join("")}</tr>
+ ${charts(rows,n)}
+ <div class="card"><div class="row"><h2 class="sp">Member-wise</h2><button data-a="csv1">Download CSV</button></div><div class="tw"><table><tr><th>Member</th><th>Present</th><th>Half-day</th><th>Leave</th><th>Week off</th><th>Absent</th><th>Pending</th><th>No entry</th><th>Attendance</th></tr>
+ ${rows.map(r=>`<tr><td>${esc(r.u.name)}</td><td>${r.c.Present}</td><td>${r.c.Halfday}</td><td>${r.c.Leave}</td><td>${r.c.Weekoff}</td><td>${r.c.Absent}</td><td>${r.pend}</td><td>${r.un}</td><td><b>${r.pct==null?"-":r.pct+"%"}</b></td></tr>`).join("")}</table></div></div>
+ <div class="card"><div class="row"><h2 class="sp">Team-wise report</h2><button data-a="csv2">Download CSV</button></div><p class="mu">P present, H half-day, L leave, W week off, A absent. Dashed means pending. Tap a cell to change it.</p><div class="tw"><table><tr><th>Member</th>${days.map(d=>`<th>${d}</th>`).join("")}</tr>
  ${rows.map(r=>`<tr><td>${esc(r.u.name)}</td>${days.map(d=>{const k=S.month+"-"+pad(d),x=map[r.u.email+"|"+k];return x&&x.approval!=="Rejected"?`<td class="c ${ST[x.status]} ${x.approval}" data-a="entry" data-e="${esc(r.u.email)}" data-v="${k}">${ST[x.status]}</td>`:`<td class="c mu" data-a="entry" data-e="${esc(r.u.email)}" data-v="${k}">·</td>`}).join("")}</tr>`).join("")}
  <tr><td><b>Present per day</b></td>${days.map(d=>{const k=S.month+"-"+pad(d);return`<td>${S.mrecs.filter(r=>r.date===k&&r.approval==="Approved"&&r.status==="Present").length||""}</td>`}).join("")}</tr></table></div></div>`;
 }
+function charts(rows,n){const days=[...Array(n)].map((_,i)=>i+1),tm=rows.length||1,
+ cnt=days.map(d=>{const k=S.month+"-"+pad(d);return S.mrecs.filter(r=>r.date===k&&r.approval==="Approved"&&r.status==="Present").length});
+ return`<div class="card"><h2>Present per day</h2><div class="bars">${cnt.map((c,i)=>`<div class="bar" style="height:${Math.round(c/tm*100)}%" title="${i+1}: ${c}"></div>`).join("")}</div><div class="lab">${days.map(d=>`<span>${d%5===0||d===1?d:""}</span>`).join("")}</div></div>
+ <div class="card"><h2>Attendance % by member</h2>${rows.filter(r=>r.pct!=null).sort((a,b)=>b.pct-a.pct).map(r=>`<div class="hb"><span>${esc(r.u.name)}</span><i><u style="width:${Math.min(100,r.pct)}%"></u></i><b>${r.pct}%</b></div>`).join("")||`<p class="mu">No data yet for this month.</p>`}</div>`}
+function logV(){return`<div class="card"><h2>Recent activity (last 60)</h2>${S.log.length?S.log.map(l=>`<div class="item"><div><b>${esc(l.action)}</b>, ${esc((S.users.find(u=>u.email===l.email)||{}).name||l.email)}${l.date?", "+nice(l.date):""}${l.note?`<div class="mu">${esc(l.note)}</div>`:""}</div><div class="mu">${esc(l.by)}<br>${l.at?l.at.toDate().toLocaleString("en-IN"):""}</div></div>`).join(""):`<p class="mu">No activity yet.</p>`}</div>`}
 function teamV(){
  const ms=S.users.filter(u=>u.role!=="manager").sort((a,b)=>a.name.localeCompare(b.name));
  return`<div class="card"><h2>Add a member</h2><label>Name</label><input id="nn"><label>Gmail address</label><input id="ne" type="email" placeholder="name@gmail.com"><label>Team (optional)</label><input id="nt">
  <div style="margin-top:12px"><button class="pri" data-a="adduser">Add member</button></div></div>
- <div class="card"><h2>Members (${ms.length})</h2>${ms.map(u=>`<div class="item"><div><b>${esc(u.name)}</b><div class="mu">${esc(u.email)}${u.team?", "+esc(u.team):""}</div></div><button data-a="tog" data-e="${esc(u.email)}">${u.active===false?"Reactivate":"Deactivate"}</button></div>`).join("")||`<p class="mu">No members yet.</p>`}</div>`;
+ <div class="card"><h2>Members (${ms.length})</h2>${ms.map(u=>`<div class="item"><div><b>${esc(u.name)}</b><div class="mu">${esc(u.email)}${u.team?", "+esc(u.team):""}</div></div><div class="row"><button data-a="uedit" data-e="${esc(u.email)}">Edit</button><button data-a="tog" data-e="${esc(u.email)}">${u.active===false?"Reactivate":"Deactivate"}</button></div></div>`).join("")||`<p class="mu">No members yet.</p>`}</div>`;
 }
 
 /* actions */
 const dl=(name,rows)=>{const t=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download=name;a.click()};
-const decide=(id,v)=>updateDoc(doc(db,A,id),{approval:v,decidedBy:me.email,decidedAt:serverTimestamp()});
+const lg=(email,date,action,note)=>addDoc(collection(db,"log"),{at:serverTimestamp(),by:me.email,email,date,action,note:note||""}).catch(()=>{});
+const decide=async(id,v,note)=>{const i=id.lastIndexOf("_");await updateDoc(doc(db,A,id),{approval:v,decidedBy:me.email,decidedAt:serverTimestamp(),decisionNote:note||""});await lg(id.slice(0,i),id.slice(i+1),v,note)};
 function pickDate(v){S.date=v;const ex=S.recs.find(r=>r.date===v);S.status=ex&&ex.approval==="Pending"?ex.status:null;S.reason=null;render()}
 const act={
  in:()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert("Sign-in failed: "+e.code)),
@@ -154,28 +174,31 @@ const act={
  pick:d=>{S.status=d.v;render()},
  edit:d=>{pickDate(d.v);window.scrollTo(0,0)},
  save:async()=>{const ex=S.recs.find(r=>r.date===S.date),status=S.status||(ex&&ex.status),reason=(S.reason??(ex?ex.reason:"")).trim();
-  if(S.date<iso(addD(new Date(),-1))||S.date>iso(addD(new Date(),30)))return toast("You can pick yesterday up to 30 days ahead. Ask your manager for older dates.");
+  if(status&&(!S.date||!okDate(S.date,status)))return toast(status==="Present"?"Present can be marked for the last 5 days up to today only. Ask your manager for older dates.":"Leave, half-day and week off can be set 15 days back to 15 days ahead.");
   if(!status)return toast("Choose a status first.");
   if((status==="Leave"||status==="Halfday")&&!reason)return toast("Please add a reason.");
   try{await setDoc(doc(db,A,me.email+"_"+S.date),{email:me.email,name:me.name,date:S.date,status,reason,approval:"Pending",updatedAt:serverTimestamp()});S.status=null;S.reason=null;await load();toast("Request sent for approval.")}catch(e){toast("Could not save: "+e.code)}},
  withdraw:async()=>{if(!confirm("Withdraw this request?"))return;try{await deleteDoc(doc(db,A,me.email+"_"+S.date));S.status=null;S.reason=null;await load();toast("Request withdrawn.")}catch(e){toast("Could not withdraw: "+e.code)}},
- dec:async d=>{try{await decide(d.id,d.v);await go()}catch(e){toast("Failed: "+e.code)}},
+ dec:async d=>{let n="";if(d.v==="Rejected"){n=prompt("Reason for rejecting (the member will see this):");if(n===null)return;n=n.trim();if(!n)return toast("Please give a reason for rejecting.")}try{await decide(d.id,d.v,n);await go()}catch(e){toast("Failed: "+e.code)}},
  allok:async()=>{if(!confirm(`Approve all ${S.pend.length} pending requests?`))return;try{await Promise.all(S.pend.map(r=>decide(r.email+"_"+r.date,"Approved")));await go()}catch(e){toast("Failed: "+e.code)}},
- entry:d=>{const e=d.e||"",dt=d.v||TODAY(),ex=[...S.mrecs,...S.today,...S.pend].find(r=>r.email===e&&r.date===dt);
+ entry:d=>{const e=d.e||"",dt=d.v||S.day,ex=[...S.mrecs,...S.today,...S.pend].find(r=>r.email===e&&r.date===dt);
   $("#dlg").innerHTML=`<h2>Add or change entry</h2><label>Member</label><select id="em">${members().map(x=>`<option value="${esc(x.email)}" ${x.email===e?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
   <label>Date</label><input id="ed" type="date" value="${dt}"><label>Status</label><select id="es">${Object.keys(LB).map(k=>`<option value="${k}" ${ex&&ex.status===k?"selected":""}>${LB[k]}</option>`).join("")}</select>
   <label>Note</label><input id="en" value="${esc(ex?ex.reason:"")}"><div class="row" style="margin-top:14px"><button class="pri" data-a="saveentry">Save as approved</button><button class="no" data-a="clearentry">Clear entry</button><button data-a="close">Cancel</button></div>`;$("#dlg").showModal()},
  close:()=>$("#dlg").close(),
  saveentry:async()=>{const e=$("#em").value,u=S.users.find(x=>x.email===e),date=$("#ed").value;if(!e||!date)return;
-  try{await setDoc(doc(db,A,e+"_"+date),{email:e,name:u.name,date,status:$("#es").value,reason:$("#en").value.trim(),approval:"Approved",decidedBy:me.email,decidedAt:serverTimestamp(),updatedAt:serverTimestamp()});$("#dlg").close();await go()}catch(x){alert("Failed: "+x.code)}},
- clearentry:async()=>{const e=$("#em").value,date=$("#ed").value;if(!confirm("Delete this entry?"))return;try{await deleteDoc(doc(db,A,e+"_"+date));$("#dlg").close();await go()}catch(x){alert("Failed: "+x.code)}},
+  try{await setDoc(doc(db,A,e+"_"+date),{email:e,name:u.name,date,status:$("#es").value,reason:$("#en").value.trim(),approval:"Approved",decidedBy:me.email,decidedAt:serverTimestamp(),updatedAt:serverTimestamp()});await lg(e,date,"Set "+LB[$("#es").value],$("#en").value.trim());$("#dlg").close();await go()}catch(x){alert("Failed: "+x.code)}},
+ clearentry:async()=>{const e=$("#em").value,date=$("#ed").value;if(!confirm("Delete this entry?"))return;try{await deleteDoc(doc(db,A,e+"_"+date));await lg(e,date,"Cleared entry");$("#dlg").close();await go()}catch(x){alert("Failed: "+x.code)}},
  adduser:async()=>{const name=$("#nn").value.trim(),email=$("#ne").value.trim().toLowerCase();if(!name||!/^\S+@\S+\.\S+$/.test(email))return toast("Enter a name and a valid email.");
   try{await setDoc(doc(db,"users",email),{name,email,team:$("#nt").value.trim(),role:"member",active:true});await go();toast(name+" added.")}catch(e){toast("Failed: "+e.code)}},
  tog:async d=>{const u=S.users.find(x=>x.email===d.e);try{await updateDoc(doc(db,"users",d.e),{active:u.active===false});await go()}catch(e){toast("Failed: "+e.code)}},
- csv1:()=>{const{rows}=calc();dl(`attendance-members-${S.month}.csv`,[["Member","Email","Present","Half-day","Leave","Week off","Pending","No entry","Attendance %"],...rows.map(r=>[r.u.name,r.u.email,r.c.Present,r.c.Halfday,r.c.Leave,r.c.Weekoff,r.pend,r.un,r.pct==null?"":r.pct])])},
+ uedit:async d=>{const u=S.users.find(x=>x.email===d.e),n=prompt("Name",u.name);if(n===null)return;const t=prompt("Team (optional)",u.team||"");if(t===null)return;if(!n.trim())return toast("Name can't be empty.");try{await updateDoc(doc(db,"users",d.e),{name:n.trim(),team:t.trim()});await go();toast("Updated.")}catch(e){toast("Failed: "+e.code)}},
+ setday:async d=>{S.day=d.v;await go()},
+ csv3:()=>dl(`attendance-entries-${S.month}.csv`,[["Member","Email","Date","Status","Approval","Reason","Decision note","Decided by"],...[...S.mrecs].sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name)).map(r=>[r.name,r.email,r.date,LB[r.status],r.approval,r.reason||"",r.decisionNote||"",r.decidedBy||""])]),
+ csv1:()=>{const{rows}=calc();dl(`attendance-members-${S.month}.csv`,[["Member","Email","Present","Half-day","Leave","Week off","Absent","Pending","No entry","Attendance %"],...rows.map(r=>[r.u.name,r.u.email,r.c.Present,r.c.Halfday,r.c.Leave,r.c.Weekoff,r.c.Absent,r.pend,r.un,r.pct==null?"":r.pct])])},
  csv2:()=>{const{rows,n}=calc(),map={};S.mrecs.forEach(r=>map[r.email+"|"+r.date]=r);dl(`attendance-grid-${S.month}.csv`,[["Member",...[...Array(n)].map((_,i)=>i+1)],...rows.map(r=>[r.u.name,...[...Array(n)].map((_,i)=>{const x=map[r.u.email+"|"+S.month+"-"+pad(i+1)];return x&&x.approval==="Approved"?ST[x.status]:x&&x.approval==="Pending"?ST[x.status]+"?":""})])])}
 };
-const chg={date:v=>v&&pickDate(v),month:v=>{S.month=v;render()},rmonth:async v=>{if(v){S.month=v;await go()}}};
+const chg={day:async v=>{if(v){S.day=v;await go()}},date:v=>v&&pickDate(v),month:v=>{S.month=v;render()},rmonth:async v=>{if(v){S.month=v;await go()}}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&act[b.dataset.a]&&!b.disabled)act[b.dataset.a](b.dataset)});
 document.addEventListener("input",e=>{if(e.target.dataset.c==="reason")S.reason=e.target.value});
 document.addEventListener("change",e=>{const c=e.target.dataset.c;if(c&&chg[c])chg[c](e.target.value)});
