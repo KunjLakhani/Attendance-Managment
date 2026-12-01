@@ -119,16 +119,17 @@ function reqV(){
   grp=k=>{const a=by(k);return`<div class="item"><div><b>${LB[k]} (${a.length})</b><div class="mu">${a.map(r=>esc(r.name)).join(", ")||"None"}</div></div></div>`},
   late=members().map(u=>({u,ds:[1,2,3].map(i=>iso(addD(new Date(),-i))).filter(d=>!S.recent.some(r=>r.email===u.email&&r.date===d))})).filter(x=>x.ds.length),
   dayBtn=(d,l)=>`<button class="${S.day===d?"pri":""}" data-a="setday" data-v="${d}">${l}</button>`;
- return`<div class="card"><h2>Attendance on ${nice(S.day)}</h2>
+ return`<div class="card"><div class="row"><h2 class="sp">Pending requests (${S.pend.length})</h2>${S.pend.length>1?`<button class="ok" data-a="allok">Approve all</button>`:""}</div>
+ ${S.pend.length?S.pend.map(r=>`<div class="item"><div><b>${esc(r.name)}</b>, ${nice(r.date)}<br>${chip(r)}${r.reason?`<div class="mu">${esc(r.reason)}</div>`:""}</div><div class="row"><button class="ok" data-a="dec" data-id="${esc(r.email+"_"+r.date)}" data-v="Approved">Approve</button><button class="no" data-a="dec" data-id="${esc(r.email+"_"+r.date)}" data-v="Rejected">Reject</button></div></div>`).join(""):`<p class="mu">Nothing waiting. All caught up.</p>`}</div>
+ <div class="card"><h2>Attendance on ${nice(S.day)}</h2>
  <div class="row" style="margin-bottom:12px">${dayBtn(d0,"Today")}${dayBtn(d1,"Yesterday")}${dayBtn(d2,"Day before")}<input type="date" value="${S.day}" max="${d0}" data-c="day" style="width:auto"></div>
  <div class="stat">${["Present","Halfday","Leave","Weekoff","Absent"].map(k=>`<div><b>${by(k).length}</b><span>${LB[k]}</span></div>`).join("")}<div><b>${pd.length}</b><span>Pending</span></div><div><b>${miss.length}</b><span>No entry</span></div></div>
- ${["Present","Halfday","Leave","Weekoff","Absent"].map(grp).join("")}
+ <details><summary class="mu" style="cursor:pointer;margin:4px 0">Show names</summary>${["Present","Halfday","Leave","Weekoff","Absent"].map(grp).join("")}
  <div class="item"><div><b>Pending (${pd.length})</b><div class="mu">${pd.map(r=>esc(r.name)+" ("+LB[r.status]+")").join(", ")||"None"}</div></div></div>
  <div class="item"><div><b>No entry (${miss.length})</b><div class="mu">${miss.map(u=>esc(u.name)).join(", ")||"None"}</div></div></div>
- <div style="margin-top:12px"><button data-a="entry">Add or change an entry</button></div></div>
+ </details><div style="margin-top:12px"><button data-a="entry">Add or change an entry</button></div></div>
  ${late.length?`<div class="card"><h2>Not marked in the last 3 days</h2>${late.map(x=>`<div class="item"><div><b>${esc(x.u.name)}</b><div class="mu">${x.ds.slice().reverse().map(nice).join(", ")}</div></div></div>`).join("")}</div>`:""}
- <div class="card"><div class="row"><h2 class="sp">Pending requests (${S.pend.length})</h2>${S.pend.length>1?`<button class="ok" data-a="allok">Approve all</button>`:""}</div>
- ${S.pend.length?S.pend.map(r=>`<div class="item"><div><b>${esc(r.name)}</b>, ${nice(r.date)}<br>${chip(r)}${r.reason?`<div class="mu">${esc(r.reason)}</div>`:""}</div><div class="row"><button class="ok" data-a="dec" data-id="${esc(r.email+"_"+r.date)}" data-v="Approved">Approve</button><button class="no" data-a="dec" data-id="${esc(r.email+"_"+r.date)}" data-v="Rejected">Reject</button></div></div>`).join(""):`<p class="mu">Nothing waiting. All caught up.</p>`}</div>`;
+ `;
 }
 function calc(){
  const[y,mo]=S.month.split("-").map(Number),n=new Date(y,mo,0).getDate(),t=TODAY(),cut=S.month<t.slice(0,7)?n:S.month===t.slice(0,7)?+t.slice(8):0;
