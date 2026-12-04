@@ -85,7 +85,7 @@ onAuthStateChanged(auth,async u=>{
 function login(){app.innerHTML=`<div class="login"><img src="logo.png" alt="PW"><h2 style="margin-top:16px;font-size:22px">PW Attendance</h2><p class="mu">Sign in with your Google account to mark attendance.</p><button class="pri" data-a="in">Sign in with Google</button></div>`}
 
 async function load(){
- if(!staff()){S.recs=(await getDocs(query(collection(db,A),where("email","==",me.email)))).docs.map(d=>d.data());return}
+ if(!staff()){try{const t=await getDoc(doc(db,"teams",me.team));if(t.exists())S.teams=[{id:t.id,...t.data()}]}catch(e){}S.recs=(await getDocs(query(collection(db,A),where("email","==",me.email)))).docs.map(d=>d.data());return}
  S.teams=(await getDocs(collection(db,"teams"))).docs.map(d=>({id:d.id,...d.data()}));
  const sc=scope(),per=async(c,...f)=>(await Promise.all(sc.map(t=>getDocs(query(collection(db,c),where("team","==",t),...f))))).flatMap(q=>q.docs.map(d=>d.data()));
  S.users=me.role==="admin"?(await getDocs(collection(db,"users"))).docs.map(d=>d.data()):await per("users");
