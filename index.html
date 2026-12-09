@@ -40,6 +40,10 @@ th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:
 td.c{font-weight:700;cursor:pointer;min-width:26px}td.P{background:var(--Pb);color:var(--P)}td.H{background:var(--Hb);color:var(--H)}td.L{background:var(--Lb);color:var(--L)}td.W{background:var(--Wb);color:var(--W)}td.A{background:var(--Ab);color:var(--A)}td.Pending{outline:1.5px dashed currentColor;outline-offset:-3px}
 .bars{display:flex;align-items:flex-end;gap:2px;height:110px}.bar{flex:1;background:var(--ac);border-radius:3px 3px 0 0;min-height:2px}.lab{display:flex;gap:2px;font-size:9px;color:var(--mu)}.lab span{flex:1;text-align:center}
 .hb{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.hb i{flex:1;height:10px;background:var(--bg);border-radius:6px;overflow:hidden}.hb u{display:block;height:100%;background:var(--ac)}.hb span{width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb b{width:48px;text-align:right}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal i{font-style:normal;font-size:11px;color:var(--mu);text-align:center}
+.day{padding:6px 0;display:flex;flex-direction:column;align-items:center;font-size:11px;border:2px solid transparent;border-radius:10px;background:var(--bg);min-height:48px}.day b{font-size:14px}
+.day.P{background:var(--Pb);color:var(--P)}.day.H{background:var(--Hb);color:var(--H)}.day.L{background:var(--Lb);color:var(--L)}.day.W{background:var(--Wb);color:var(--W)}.day.A{background:var(--Ab);color:var(--A)}.day.Pending{outline:1.5px dashed currentColor;outline-offset:-3px}.day.sel{border-color:var(--ac)}.day.blank{visibility:hidden}
+.leg{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mu)}
 .login{text-align:center;padding:60px 16px}.login img{width:96px;height:96px;border-radius:50%;object-fit:cover}
 dialog{border:1px solid var(--ln);border-radius:14px;background:var(--cd);color:var(--tx);width:min(420px,92vw)}
 .msg{padding:10px 12px;border-radius:10px;background:var(--acl);margin-bottom:12px;font-size:14px}
@@ -51,7 +55,7 @@ dialog{border:1px solid var(--ln);border-radius:14px;background:var(--cd);color:
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,addDoc,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,addDoc,writeBatch,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const ADMIN="gig.kunjlakhani98@gmail.com",A="attendance";
 const fb=initializeApp({apiKey:"AIzaSyDPqgcZCZpGtzzpmcnaLSRg3ow7qZIlsPg",authDomain:"team-attendance-4a21b.firebaseapp.com",projectId:"team-attendance-4a21b",storageBucket:"team-attendance-4a21b.firebasestorage.app",messagingSenderId:"638072926108",appId:"1:638072926108:web:746527314ff648b6bb2259"});
 const auth=getAuth(fb),db=getFirestore(fb);
@@ -59,9 +63,42 @@ const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>
 const pad=n=>String(n).padStart(2,"0"),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x},TODAY=()=>iso(new Date());
 const nice=s=>new Date(s+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
 const ST={Present:"P",Halfday:"H",Leave:"L",Weekoff:"W",Absent:"A"},LB={Present:"Present",Halfday:"Half-day",Leave:"Leave",Weekoff:"Week off",Absent:"Absent"},MEMBER_ST=["Present","Halfday","Leave","Weekoff"];
+/*PURE-START*/
+const TH={pSec:14400,pEc:50,reqSec:12600,halfSec:9600};
+const tier=c=>{const t=c.talkSec,e=c.ec;
+ if(t>=TH.pSec&&e>=TH.pEc)return{st:"Present",req:false};
+ if(t>=TH.reqSec)return{st:"Halfday",req:true};
+ if(t>=TH.halfSec)return{st:"Halfday",req:false};
+ return{st:"Absent",req:false}};
+const hm=s=>Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padStart(2,"0");
+const tm=m=>{const h=Math.floor(m/60);return(h%12||12)+":"+String(m%60).padStart(2,"0")+(h<12?" AM":" PM")};
+function parseCSV(t,cb){let i=0,n=t.length,row=[],f="",q=false,c;
+ for(;i<n;i++){c=t.charCodeAt(i);
+  if(q){if(c===34){if(t.charCodeAt(i+1)===34){f+='"';i++}else q=false}else f+=t[i]}
+  else if(c===34)q=true;
+  else if(c===44){row.push(f);f=""}
+  else if(c===10||c===13){if(c===13&&t.charCodeAt(i+1)===10)i++;row.push(f);f="";cb(row);row=[]}
+  else f+=t[i]}
+ if(f||row.length){row.push(f);cb(row)}}
+function aggregate(t){
+ if(t.charCodeAt(0)===0xFEFF)t=t.slice(1);
+ let H=null,total=0,skipped=0;const agg=new Map(),ids=new Map(),dates=new Set(),rx=/^(\d{2})-(\d{2})-(\d{4}) (\d{1,2}):(\d{2}):\d{2} (AM|PM)/i;
+ parseCSV(t,r=>{
+  if(!H){H={};r.forEach((h,i)=>H[h.trim()]=i);return}
+  if(r.length<5)return;
+  total++;const uid=(r[H["User ID"]]||"").trim().toLowerCase();if(!uid){skipped++;return}
+  const m=rx.exec(r[H["Call Time"]]||"");if(!m){skipped++;return}
+  const d=m[3]+"-"+m[2]+"-"+m[1],mins=((+m[4])%12+(/pm/i.test(m[6])?12:0))*60+(+m[5]);
+  const p=(r[H["User Talk Time"]]||"0:0:0").split(":").map(Number),sec=(p[0]||0)*3600+(p[1]||0)*60+(p[2]||0),k=uid+"|"+d;
+  let a=agg.get(k);if(!a){a={talk:0,ec:0,calls:0,first:mins,last:mins};agg.set(k,a)}
+  a.talk+=sec;if(sec>45)a.ec++;a.calls++;if(mins<a.first)a.first=mins;if(mins>a.last)a.last=mins;dates.add(d);
+  let i=ids.get(uid);if(!i){i={name:r[H["User Name"]]||uid,talk:0,ec:0};ids.set(uid,i)}i.talk+=sec;if(sec>45)i.ec++});
+ const ok=H&&H["User ID"]!==undefined&&H["Call Time"]!==undefined&&H["User Talk Time"]!==undefined;
+ return{ok,agg,ids,dates:[...dates].sort(),calls:total,skipped}}
+/*PURE-END*/
 const okDate=(d,st)=>{const t=new Date(),a=st==="Present"?5:15,b=st==="Present"?0:15;return d>=iso(addD(t,-a))&&d<=iso(addD(t,b))};
 const chip=r=>`<span class="chip ${ST[r.status]} ${r.approval}">${LB[r.status]}</span> <span class="mu">${r.approval}${r.decisionNote?": "+esc(r.decisionNote):""}</span>`;
-const S={tab:"req",date:TODAY(),status:null,reason:null,month:TODAY().slice(0,7),day:TODAY(),tf:"all",mt:"",teams:[],users:[],recs:[],pend:[],today:[],recent:[],mrecs:[],log:[],msg:""};
+const S={tab:"req",date:TODAY(),status:null,reason:null,month:TODAY().slice(0,7),day:TODAY(),tf:"all",mt:"",teams:[],users:[],recs:[],pend:[],mrecs:[],log:[],calls:{},att:{},up:null,upmsg:"",mtab:"cal",sel:null,msg:""};
 let me=null;const app=$("#app");
 const staff=()=>me&&me.role!=="member",canEdit=()=>me&&(me.role==="admin"||me.role==="manager");
 const tn=id=>(S.teams.find(t=>t.id===id)||{}).name||"(unknown team)";
@@ -79,22 +116,27 @@ onAuthStateChanged(auth,async u=>{
  if(email===ADMIN)me={email,name:u.displayName||"Admin",role:"admin"};
  else{try{const d=await getDoc(doc(db,"users",email));if(d.exists()&&d.data().active!==false){const x=d.data();if((x.role==="member"||x.role==="manager")&&x.team||x.role==="senior")me={...x,email}}}catch(e){}}
  if(!me)return app.innerHTML=`<div class="card"><h2>Not registered</h2><p>${esc(email)} has not been added yet, or has no team assigned. Ask your manager to add this email, then sign in again.</p><button data-a="out">Sign out</button></div>`;
- S.tab=me.role==="senior"?"home":"req";S.tf="all";
+ S.tab=me.role==="senior"?"home":"up";S.mtab="cal";S.tf="all";
  go();
 });
 function login(){app.innerHTML=`<div class="login"><img src="logo.png" alt="PW"><h2 style="margin-top:16px;font-size:22px">PW Attendance</h2><p class="mu">Sign in with your Google account to mark attendance.</p><button class="pri" data-a="in">Sign in with Google</button></div>`}
 
+const key=(e,d)=>e+"|"+d;
 async function load(){
- if(!staff()){try{const t=await getDoc(doc(db,"teams",me.team));if(t.exists())S.teams=[{id:t.id,...t.data()}]}catch(e){}S.recs=(await getDocs(query(collection(db,A),where("email","==",me.email)))).docs.map(d=>d.data());return}
+ if(!staff()){
+  try{const t=await getDoc(doc(db,"teams",me.team));if(t.exists())S.teams=[{id:t.id,...t.data()}]}catch(e){}
+  const[c,a]=await Promise.all([getDocs(query(collection(db,"calls"),where("email","==",me.email))),getDocs(query(collection(db,A),where("email","==",me.email)))]);
+  S.calls={};S.att={};c.docs.forEach(d=>{const x=d.data();S.calls[key(x.email,x.date)]=x});
+  S.recs=a.docs.map(d=>d.data());S.recs.forEach(x=>S.att[key(x.email,x.date)]=x);return}
  S.teams=(await getDocs(collection(db,"teams"))).docs.map(d=>({id:d.id,...d.data()}));
  const sc=scope(),per=async(c,...f)=>(await Promise.all(sc.map(t=>getDocs(query(collection(db,c),where("team","==",t),...f))))).flatMap(q=>q.docs.map(d=>d.data()));
  S.users=me.role==="admin"?(await getDocs(collection(db,"users"))).docs.map(d=>d.data()):await per("users");
- if(S.tab==="req"||S.tab==="home"){
-  S.pend=(await per(A,where("approval","==","Pending"))).sort((a,b)=>a.date.localeCompare(b.date));
-  S.today=await per(A,where("date","==",S.day));
-  const m0=TODAY().slice(0,7);S.recent=await per(A,where("month","==",m0));
-  if(+TODAY().slice(8)<=3){const pm=iso(addD(new Date(),-3)).slice(0,7);if(pm!==m0)S.recent=S.recent.concat(await per(A,where("month","==",pm)))}}
- if(S.tab==="rep")S.mrecs=await per(A,where("month","==",S.month));
+ S.pend=(await per(A,where("approval","==","Pending"))).sort((a,b)=>a.date.localeCompare(b.date));
+ const ms=new Set();
+ if(S.tab==="rep")ms.add(S.month);
+ else if(S.tab==="req"||S.tab==="home"){ms.add(S.day.slice(0,7));ms.add(TODAY().slice(0,7));if(+TODAY().slice(8)<=5)ms.add(iso(addD(new Date(),-5)).slice(0,7))}
+ S.calls={};S.att={};S.mrecs=[];
+ for(const m of ms){const cs=await per("calls",where("month","==",m)),as=await per(A,where("month","==",m));cs.forEach(x=>S.calls[key(x.email,x.date)]=x);as.forEach(x=>{S.att[key(x.email,x.date)]=x;S.mrecs.push(x)})}
  if(S.tab==="log")S.log=(await per("log",where("month","==",S.month))).sort((a,b)=>((b.at&&b.at.seconds)||0)-((a.at&&a.at.seconds)||0)).slice(0,80);
 }
 function render(){
@@ -105,81 +147,134 @@ function render(){
 }
 
 /* member */
+function dayStatus(email,date){
+ const a=S.att[key(email,date)],c=S.calls[key(email,date)],t=c?tier(c):null;
+ if(a&&a.approval==="Approved")return{st:a.status,src:"manual",t,c,a};
+ if(t)return{st:t.st,src:"calls",t,c,a};
+ if(a&&a.approval==="Pending")return{st:"Pending",src:"manual",a};
+ return{st:date>TODAY()?"Future":"Awaiting",a}}
+const why=ds=>ds.src==="manual"&&ds.st!=="Pending"?"Set by your manager or an approved request.":!ds.t?(ds.st==="Pending"?"Your request is waiting for approval.":ds.st==="Awaiting"?"Call data for this day has not been uploaded yet.":""):ds.t.st==="Present"?"Talktime of 4:00 or more and 50 or more effective calls.":ds.t.req?"Talktime from 3:30 to 4:00, or 4:00 or more with under 50 effective calls. You can request Present.":ds.t.st==="Halfday"?"Talktime from 2:40 to 3:30.":"Talktime under 2:40.";
+function eligible(date){
+ const ds=dayStatus(me.email,date),out=[];
+ if(ds.a&&ds.a.approval!=="Pending")return out;
+ if(ds.src==="calls"&&ds.t.req&&okDate(date,"Present"))out.push("Present");
+ if((!ds.t||ds.t.st==="Absent")&&okDate(date,"Leave"))out.push("Leave","Weekoff");
+ return out}
+function noReason(date){
+ const ds=dayStatus(me.email,date);
+ if(ds.a&&ds.a.approval!=="Pending")return"This day already has a decision from your manager.";
+ if(ds.src==="calls"&&ds.t.st==="Present")return"This day is already Present from your call data.";
+ if(ds.t&&ds.t.st==="Halfday"&&!ds.t.req)return"This day is a Half-day from your call data (talktime 2:40 to 3:30). No request is possible.";
+ return"Requests are open for Present (eligible days) up to 5 days back, and for Leave or Week off from 15 days back to 15 days ahead."}
+const CODE={Present:"P",Halfday:"H",Leave:"L",Weekoff:"W",Absent:"A"};
 function mem(){
- const ex=S.recs.find(r=>r.date===S.date),lock=ex&&ex.approval!=="Pending",sel=S.status||(ex&&ex.status);
+ return`<div class="tabs"><button class="${S.mtab==="cal"?"on":""}" data-a="mtab" data-v="cal">My calendar</button><button class="${S.mtab==="req"?"on":""}" data-a="mtab" data-v="req">Request</button></div>`+(S.mtab==="req"?reqM():calM());
+}
+function calM(){
+ const[y,mo]=S.month.split("-").map(Number),n=new Date(y,mo,0).getDate(),first=(new Date(y,mo-1,1).getDay()+6)%7,t=TODAY(),cnt={Present:0,Halfday:0,Leave:0,Weekoff:0,Absent:0};let pn=0,cells="";
+ for(let i=0;i<first;i++)cells+=`<button class="day blank" disabled></button>`;
+ for(let d=1;d<=n;d++){const k=S.month+"-"+pad(d),ds=dayStatus(me.email,k),pd=ds.a&&ds.a.approval==="Pending";
+  if(k<=t&&cnt[ds.st]!==undefined)cnt[ds.st]++;if(pd)pn++;
+  cells+=`<button class="day ${CODE[ds.st]||""} ${pd?"Pending":""} ${S.sel===k?"sel":""}" data-a="selday" data-v="${k}"><b>${d}</b><span>${ds.st==="Pending"?"?":CODE[ds.st]||(ds.st==="Awaiting"?"·":"")}</span></button>`}
+ const sd=S.sel&&S.sel.startsWith(S.month)?S.sel:null,ds=sd?dayStatus(me.email,sd):null,el=sd?eligible(sd):[];
  const mine=S.recs.filter(r=>r.date.startsWith(S.month)).sort((a,b)=>b.date.localeCompare(a.date));
- const cnt=k=>mine.filter(r=>r.status===k&&r.approval==="Approved").length,pn=mine.filter(r=>r.approval==="Pending").length;
- return`<div class="card"><h2>Mark attendance</h2>
- <label>Date. Present: last 5 days up to today. Leave, half-day, week off: 15 days back to 15 days ahead.</label><input type="date" value="${S.date}" min="${iso(addD(new Date(),-15))}" max="${iso(addD(new Date(),15))}" data-c="date">
- <label>Status</label><div class="tiles">${MEMBER_ST.map(k=>`<button class="tile ${sel===k?"sel":""}" data-a="pick" data-v="${k}" ${lock?"disabled":""}>${LB[k]}</button>`).join("")}</div>
- <label>Reason (needed for leave and half-day)</label><textarea rows="2" data-c="reason" ${lock?"disabled":""}>${esc(S.reason??(ex?ex.reason:""))}</textarea>
- ${ex?`<p class="mu">This date: ${chip(ex)}${lock?" Locked. Only your manager can change it.":""}</p>`:""}
- <div class="row" style="margin-top:12px"><button class="pri" data-a="save" ${lock?"disabled":""}>${ex?"Update request":"Send request"}</button>${ex&&!lock?`<button class="no" data-a="withdraw">Withdraw</button>`:""}</div></div>
- <div class="card"><div class="row"><h2 class="sp">My month</h2><input type="month" value="${S.month}" data-c="month" style="width:auto"></div>
- <div class="stat"><div><b>${cnt("Present")}</b><span>Present</span></div><div><b>${cnt("Halfday")}</b><span>Half-day</span></div><div><b>${cnt("Leave")}</b><span>Leave</span></div><div><b>${cnt("Weekoff")}</b><span>Week off</span></div><div><b>${pn}</b><span>Pending</span></div></div>
- ${mine.length?mine.map(r=>`<div class="item"><div><b>${nice(r.date)}</b> ${chip(r)}${r.reason?`<div class="mu">${esc(r.reason)}</div>`:""}</div>${r.approval==="Pending"?`<button data-a="edit" data-v="${r.date}">Edit</button>`:""}</div>`).join(""):`<p class="mu">No entries this month yet.</p>`}</div>`;
+ return`<div class="card"><div class="row"><h2 class="sp">My month</h2><input type="month" value="${S.month}" data-c="month" style="width:auto"></div>
+ <div class="stat"><div><b>${cnt.Present}</b><span>Present</span></div><div><b>${cnt.Halfday}</b><span>Half-day</span></div><div><b>${cnt.Absent}</b><span>Absent</span></div><div><b>${cnt.Leave}</b><span>Leave</span></div><div><b>${cnt.Weekoff}</b><span>Week off</span></div><div><b>${pn}</b><span>Pending</span></div></div>
+ <div class="cal">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<i>${x}</i>`).join("")}${cells}</div>
+ <div class="leg"><span>P present</span><span>H half-day</span><span>A absent</span><span>L leave</span><span>W week off</span><span>? pending</span><span>· awaiting data</span></div></div>
+ ${sd?`<div class="card"><h2>${nice(sd)}</h2><p>${ds.st==="Awaiting"||ds.st==="Future"||ds.st==="Pending"?`<span class="chip ${ds.st==="Pending"?"Pending":""}">${ds.st==="Awaiting"?"Awaiting data":ds.st==="Future"?"Upcoming":"Pending"}</span>`:`<span class="chip ${CODE[ds.st]}">${LB[ds.st]}</span>`}</p>
+ ${ds.c?`<div class="stat"><div><b>${hm(ds.c.talkSec)}</b><span>Talktime (h:mm)</span></div><div><b>${ds.c.ec}</b><span>Effective calls</span></div><div><b>${ds.c.calls}</b><span>Calls</span></div>${ds.c.first!=null?`<div><b>${tm(ds.c.first)}</b><span>First call</span></div><div><b>${tm(ds.c.last)}</b><span>Last call</span></div>`:""}</div>`:""}
+ <p class="mu">${why(ds)}</p>${el.length?`<button class="pri" data-a="reqday" data-v="${sd}">Request for this day</button>`:""}</div>`:`<p class="mu" style="margin:0 0 14px">Tap a day to see its details.</p>`}
+ <div class="card"><h2>My requests this month</h2>${mine.length?mine.map(r=>`<div class="item"><div><b>${nice(r.date)}</b> ${chip(r)}${r.reason?`<div class="mu">${esc(r.reason)}</div>`:""}</div>${r.approval==="Pending"?`<button data-a="edit" data-v="${r.date}">Edit</button>`:""}</div>`).join(""):`<p class="mu">No requests this month.</p>`}</div>`;
+}
+function reqM(){
+ const ex=S.att[key(me.email,S.date)],lock=ex&&ex.approval!=="Pending",el=eligible(S.date),ds=dayStatus(me.email,S.date),sel=S.status||(ex&&ex.status);
+ return`<div class="card"><h2>Request</h2>
+ <label>Date</label><input type="date" value="${S.date}" min="${iso(addD(new Date(),-15))}" max="${iso(addD(new Date(),15))}" data-c="date">
+ <p class="mu">${ds.st==="Awaiting"||ds.st==="Future"?"No call data for this day yet.":ds.st==="Pending"?"Request pending.":"Status: "+LB[ds.st]+". "}${why(ds)}</p>
+ ${ex?`<p class="mu">Your request for this date: ${chip(ex)}${lock?" Locked. Only your manager can change it.":""}</p>`:""}
+ ${el.length?`<label>What do you want to request?</label><div class="tiles" style="grid-template-columns:repeat(${el.length},1fr)">${el.map(k=>`<button class="tile ${sel===k?"sel":""}" data-a="pick" data-v="${k}">${k==="Present"?"Present":LB[k]}</button>`).join("")}</div>
+ <label>Reason (needed except for week off)</label><textarea rows="2" data-c="reason">${esc(S.reason??(ex?ex.reason:""))}</textarea>
+ <div class="row" style="margin-top:12px"><button class="pri" data-a="save">${ex?"Update request":"Send request"}</button>${ex&&!lock?`<button class="no" data-a="withdraw">Withdraw</button>`:""}</div>`:`<p>${esc(noReason(S.date))}</p>`}</div>`;
 }
 
 /* staff */
 const members=()=>F(S.users.filter(u=>u.role==="member"&&u.active!==false)).sort((a,b)=>a.name.localeCompare(b.name));
 function mgr(){
- const tabs=me.role==="senior"?[["home","Overview"],["req","Approvals"],["rep","Reports"],["log","Log"]]:[["req","Requests"],["rep","Reports"],["log","Log"],["mem","Members"],...(me.role==="admin"?[["adm","Admin"]]:[])];
+ const tabs=me.role==="senior"?[["home","Overview"],["req","Approvals"],["rep","Reports"],["log","Log"]]:[["up","Upload"],["req","Requests"],["rep","Reports"],["mem","Members"],["log","Log"],...(me.role==="admin"?[["adm","Admin"]]:[])];
  const sc=scope(),sel=sc.length>1&&["req","home","rep","log"].includes(S.tab)?`<select data-c="tf"><option value="all">All teams</option>${sc.map(t=>`<option value="${t}" ${S.tf===t?"selected":""}>${esc(tn(t))}</option>`).join("")}</select>`:"";
  const nP=F(S.pend).length;
- const body=S.tab==="req"?(me.role==="senior"?pendCard():pendCard()+dayCard()+lateCard()):S.tab==="home"?dayCard()+lateCard():S.tab==="rep"?repV():S.tab==="log"?logV():S.tab==="mem"?memV():admV();
+ const body=S.tab==="up"?uploadV():S.tab==="req"?(me.role==="senior"?pendCard():pendCard()+dayCard()+missCard()):S.tab==="home"?dayCard()+missCard():S.tab==="rep"?repV():S.tab==="log"?logV():S.tab==="mem"?memV():admV();
  if(!sc.length&&me.role!=="admin")return`<div class="card"><h2>No teams assigned yet</h2><p class="mu">Ask the admin to assign a team to you.</p></div>`;
  return`<div class="tabs">${tabs.map(([k,l])=>`<button class="${S.tab===k?"on":""}" data-a="tab" data-v="${k}">${l}${k==="req"&&nP?` (${nP})`:""}</button>`).join("")}${sel}</div>`+body;
 }
 const tag=r=>multi()?` <span class="mu">${esc(tn(r.team))}</span>`:"";
+const entryInfo=(e,dt)=>{if(!e)return"";const ds=dayStatus(e,dt);return ds.c?`Call data for ${nice(dt)}: talktime ${hm(ds.c.talkSec)}, ${ds.c.ec} effective calls (automatic result: ${LB[tier(ds.c).st]}).`:"No call data for this day yet."};
 function pendCard(){const p=F(S.pend);
  return`<div class="card"><div class="row"><h2 class="sp">Pending requests (${p.length})</h2>${p.length>1?`<button class="ok" data-a="allok">Approve all</button>`:""}</div>
- ${p.length?p.map(r=>`<div class="item"><div><b>${esc(r.name)}</b>, ${nice(r.date)}${tag(r)}<br>${chip(r)}${r.reason?`<div class="mu">${esc(r.reason)}</div>`:""}</div><div class="row"><button class="ok" data-a="dec" data-id="${esc(r.email+"_"+r.date)}" data-v="Approved">Approve</button><button class="no" data-a="dec" data-id="${esc(r.email+"_"+r.date)}" data-v="Rejected">Reject</button></div></div>`).join(""):`<p class="mu">Nothing waiting. All caught up.</p>`}</div>`;
+ ${p.length?p.map(r=>{const c=S.calls[key(r.email,r.date)];return`<div class="item"><div><b>${esc(r.name)}</b>, ${nice(r.date)}${tag(r)}<br>${chip(r)}${c?`<div class="mu">Call data: talktime ${hm(c.talkSec)}, ${c.ec} effective calls</div>`:""}${r.reason?`<div class="mu">${esc(r.reason)}</div>`:""}</div><div class="row"><button class="ok" data-a="dec" data-id="${esc(r.email+"_"+r.date)}" data-v="Approved">Approve</button><button class="no" data-a="dec" data-id="${esc(r.email+"_"+r.date)}" data-v="Rejected">Reject</button></div></div>`}).join(""):`<p class="mu">Nothing waiting. All caught up.</p>`}</div>`;
 }
 function dayCard(){
- const d0=TODAY(),d1=iso(addD(new Date(),-1)),d2=iso(addD(new Date(),-2)),T=F(S.today),by=k=>T.filter(r=>r.status===k&&r.approval==="Approved"),
-  seen=new Set(T.map(r=>r.email)),miss=members().filter(u=>!seen.has(u.email)),pd=T.filter(r=>r.approval==="Pending"),
-  grp=k=>{const a=by(k);return`<div class="item"><div><b>${LB[k]} (${a.length})</b><div class="mu">${a.map(r=>esc(r.name)).join(", ")||"None"}</div></div></div>`},
+ const d0=TODAY(),d1=iso(addD(new Date(),-1)),d2=iso(addD(new Date(),-2)),L=members().map(u=>({u,ds:dayStatus(u.email,S.day)})),by=k=>L.filter(x=>x.ds.st===k),
+  aw=L.filter(x=>x.ds.st==="Awaiting"||x.ds.st==="Future"),pd=L.filter(x=>x.ds.a&&x.ds.a.approval==="Pending"),
+  nm=x=>esc(x.u.name)+(x.ds.c?" ("+hm(x.ds.c.talkSec)+")":""),
+  grp=k=>`<div class="item"><div><b>${LB[k]} (${by(k).length})</b><div class="mu">${by(k).map(nm).join(", ")||"None"}</div></div></div>`,
   dayBtn=(d,l)=>`<button class="${S.day===d?"pri":""}" data-a="setday" data-v="${d}">${l}</button>`;
  return`<div class="card"><h2>Attendance on ${nice(S.day)}</h2>
  <div class="row" style="margin-bottom:12px">${dayBtn(d0,"Today")}${dayBtn(d1,"Yesterday")}${dayBtn(d2,"Day before")}<input type="date" value="${S.day}" max="${d0}" data-c="day" style="width:auto"></div>
- <div class="stat">${["Present","Halfday","Leave","Weekoff","Absent"].map(k=>`<div><b>${by(k).length}</b><span>${LB[k]}</span></div>`).join("")}<div><b>${by("Present").length+by("Halfday").length} of ${members().length}</b><span>Active</span></div><div><b>${pd.length}</b><span>Pending</span></div><div><b>${miss.length}</b><span>No entry</span></div></div>
- <details><summary class="mu" style="cursor:pointer;margin:4px 0">Show names</summary>${["Present","Halfday","Leave","Weekoff","Absent"].map(grp).join("")}
- <div class="item"><div><b>Pending (${pd.length})</b><div class="mu">${pd.map(r=>esc(r.name)+" ("+LB[r.status]+")").join(", ")||"None"}</div></div></div>
- <div class="item"><div><b>No entry (${miss.length})</b><div class="mu">${miss.map(u=>esc(u.name)).join(", ")||"None"}</div></div></div></details>
+ <div class="stat">${["Present","Halfday","Absent","Leave","Weekoff"].map(k=>`<div><b>${by(k).length}</b><span>${LB[k]}</span></div>`).join("")}<div><b>${by("Present").length+by("Halfday").length} of ${L.length}</b><span>Active</span></div><div><b>${pd.length}</b><span>Pending</span></div><div><b>${aw.length}</b><span>No data</span></div></div>
+ <details><summary class="mu" style="cursor:pointer;margin:4px 0">Show names (with talktime)</summary>${["Present","Halfday","Absent","Leave","Weekoff"].map(grp).join("")}
+ <div class="item"><div><b>Pending requests (${pd.length})</b><div class="mu">${pd.map(x=>esc(x.u.name)+" ("+LB[x.ds.a.status]+")").join(", ")||"None"}</div></div></div>
+ <div class="item"><div><b>No data yet (${aw.length})</b><div class="mu">${aw.map(x=>esc(x.u.name)).join(", ")||"None"}</div></div></div></details>
  ${canEdit()?`<div style="margin-top:12px"><button data-a="entry">Add or change an entry</button></div>`:""}</div>`;
 }
-function lateCard(){
- const R=F(S.recent),late=members().map(u=>({u,ds:[1,2,3].map(i=>iso(addD(new Date(),-i))).filter(d=>!R.some(r=>r.email===u.email&&r.date===d))})).filter(x=>x.ds.length);
- return late.length?`<div class="card"><h2>Not marked in the last 3 days</h2>${late.map(x=>`<div class="item"><div><b>${esc(x.u.name)}</b>${tag(x.u)}<div class="mu">${x.ds.slice().reverse().map(nice).join(", ")}</div></div></div>`).join("")}</div>`:"";
+function missCard(){
+ const ms=members(),ds=[1,2,3].map(i=>iso(addD(new Date(),-i))).filter(d=>ms.some(u=>dayStatus(u.email,d).st==="Awaiting"));
+ return ds.length?`<div class="card"><h2>Call data missing</h2><p class="mu">No call file saved yet for: ${ds.slice().reverse().map(nice).join(", ")}.${canEdit()?" Use the Upload tab.":""}</p></div>`:"";
 }
 function calc(){
- const[y,mo]=S.month.split("-").map(Number),n=new Date(y,mo,0).getDate(),t=TODAY(),cut=S.month<t.slice(0,7)?n:S.month===t.slice(0,7)?+t.slice(8):0,M=F(S.mrecs);
- return{n,cut,rows:members().map(u=>{const c={Present:0,Halfday:0,Leave:0,Weekoff:0,Absent:0};let pend=0;
-  M.filter(r=>r.email===u.email).forEach(r=>{if(r.approval==="Pending")pend++;else if(r.approval==="Approved"&&+r.date.slice(8)<=cut)c[r.status]++});
-  const mk=c.Present+c.Halfday+c.Leave+c.Weekoff+c.Absent,base=cut-c.Weekoff;
-  const num=c.Present+c.Halfday/2;return{u,c,pend,num,base,cut,un:Math.max(0,cut-mk),act:cut>0?Math.round(num/cut*1000)/10:null,pct:base>0?Math.round(num/base*1000)/10:null}})};
+ const[y,mo]=S.month.split("-").map(Number),n=new Date(y,mo,0).getDate(),t=TODAY(),cut=S.month<t.slice(0,7)?n:S.month===t.slice(0,7)?+t.slice(8):0,R=v=>Math.round(v*1000)/10;
+ return{n,cut,rows:members().map(u=>{const c={Present:0,Halfday:0,Leave:0,Weekoff:0,Absent:0};let pend=0,aw=0;
+  for(let d=1;d<=cut;d++){const ds=dayStatus(u.email,S.month+"-"+pad(d));if(ds.a&&ds.a.approval==="Pending")pend++;if(c[ds.st]!==undefined)c[ds.st]++;else if(ds.st==="Awaiting")aw++}
+  const cnt=c.Present+c.Halfday+c.Leave+c.Weekoff+c.Absent,num=c.Present+c.Halfday/2,base=cnt-c.Weekoff;
+  return{u,c,pend,num,base,cut:cnt,un:aw,act:cnt>0?R(num/cnt):null,pct:base>0?R(num/base):null}})};
 }
 const sm=(rs,k)=>rs.reduce((a,r)=>a+r[k],0),avgOf=rs=>sm(rs,"base")>0?(Math.round(sm(rs,"num")/sm(rs,"base")*1000)/10)+"%":"-",actOf=rs=>sm(rs,"cut")>0?(Math.round(sm(rs,"num")/sm(rs,"cut")*1000)/10)+"%":"-";
 function repV(){
- const{n,cut,rows}=calc(),days=[...Array(n)].map((_,i)=>i+1),map={};F(S.mrecs).forEach(r=>map[r.email+"|"+r.date]=r);
- const tot=k=>rows.reduce((s,r)=>s+r.c[k],0),mt=multi();
- const byTeam=mt&&S.tf==="all"?`<div class="card"><h2>By team</h2><div class="tw"><table><tr><th>Team</th><th>Members</th><th>Present</th><th>Half-day</th><th>Leave</th><th>Absent</th><th>Active %</th><th>Attendance %</th></tr>${scope().map(t=>{const rs=rows.filter(r=>r.u.team===t);if(!rs.length)return"";const s=k=>rs.reduce((a,r)=>a+r.c[k],0);return`<tr><td>${esc(tn(t))}</td><td>${rs.length}</td><td>${s("Present")}</td><td>${s("Halfday")}</td><td>${s("Leave")}</td><td>${s("Absent")}</td><td>${actOf(rs)}</td><td><b>${avgOf(rs)}</b></td></tr>`}).join("")}</table></div></div>`:"";
- return`<div class="card"><div class="row"><h2 class="sp">Reports</h2><button data-a="csv3">Download all entries (CSV)</button><input type="month" value="${S.month}" data-c="rmonth" style="width:auto"></div>
- <div class="stat"><div><b>${rows.length}</b><span>Members</span></div><div><b>${tot("Present")}</b><span>Present days</span></div><div><b>${tot("Halfday")}</b><span>Half-days</span></div><div><b>${tot("Leave")}</b><span>Leave days</span></div><div><b>${actOf(rows)}</b><span>Active (all days)</span></div><div><b>${avgOf(rows)}</b><span>Attendance (excl. week off)</span></div></div>
- <p class="mu">Counts use approved entries up to ${cut?nice(S.month+"-"+pad(cut)):"the start of the month"}. Attendance % = (Present + half of Half-day) divided by days so far minus Week off.</p></div>
+ const{n,cut,rows}=calc(),days=[...Array(n)].map((_,i)=>i+1),tot=k=>rows.reduce((s,r)=>s+r.c[k],0),mt=multi();
+ const byTeam=mt&&S.tf==="all"?`<div class="card"><h2>By team</h2><div class="tw"><table><tr><th>Team</th><th>Members</th><th>Present</th><th>Half-day</th><th>Absent</th><th>Leave</th><th>Active %</th><th>Attendance %</th></tr>${scope().map(t=>{const rs=rows.filter(r=>r.u.team===t);if(!rs.length)return"";const s=k=>rs.reduce((a,r)=>a+r.c[k],0);return`<tr><td>${esc(tn(t))}</td><td>${rs.length}</td><td>${s("Present")}</td><td>${s("Halfday")}</td><td>${s("Absent")}</td><td>${s("Leave")}</td><td>${actOf(rs)}</td><td><b>${avgOf(rs)}</b></td></tr>`}).join("")}</table></div></div>`:"";
+ return`<div class="card"><div class="row"><h2 class="sp">Reports</h2><button data-a="csv3">Download daily details (CSV)</button><input type="month" value="${S.month}" data-c="rmonth" style="width:auto"></div>
+ <div class="stat"><div><b>${rows.length}</b><span>Members</span></div><div><b>${tot("Present")}</b><span>Present days</span></div><div><b>${tot("Halfday")}</b><span>Half-days</span></div><div><b>${tot("Absent")}</b><span>Absent days</span></div><div><b>${tot("Leave")}</b><span>Leave days</span></div><div><b>${actOf(rows)}</b><span>Active (all days)</span></div><div><b>${avgOf(rows)}</b><span>Attendance (excl. week off)</span></div></div>
+ <p class="mu">Results come from the uploaded call data plus approved requests, up to ${cut?nice(S.month+"-"+pad(cut)):"the start of the month"}. Days with no uploaded data are not counted. Active % = (Present + half of Half-day) divided by counted days. Attendance % leaves week offs out.</p></div>
  ${byTeam}${charts(rows,n)}
- <div class="card"><div class="row"><h2 class="sp">Member-wise</h2><button data-a="csv1">Download CSV</button></div><div class="tw"><table><tr><th>Member</th>${mt?"<th>Team</th>":""}<th>Present</th><th>Half-day</th><th>Leave</th><th>Week off</th><th>Absent</th><th>Pending</th><th>No entry</th><th>Active % (all days)</th><th>Attendance % (excl. week off)</th></tr>
- ${rows.map(r=>`<tr><td>${esc(r.u.name)}</td>${mt?`<td>${esc(tn(r.u.team))}</td>`:""}<td>${r.c.Present}</td><td>${r.c.Halfday}</td><td>${r.c.Leave}</td><td>${r.c.Weekoff}</td><td>${r.c.Absent}</td><td>${r.pend}</td><td>${r.un}</td><td>${r.act==null?"-":r.act+"%"}</td><td><b>${r.pct==null?"-":r.pct+"%"}</b></td></tr>`).join("")}</table></div></div>
- <div class="card"><div class="row"><h2 class="sp">Team-wise report</h2><button data-a="csv2">Download CSV</button></div><p class="mu">P present, H half-day, L leave, W week off, A absent. Dashed means pending.${canEdit()?" Tap a cell to change it.":""}</p><div class="tw"><table><tr><th>Member</th>${days.map(d=>`<th>${d}</th>`).join("")}</tr>
- ${rows.map(r=>`<tr><td>${esc(r.u.name)}</td>${days.map(d=>{const k=S.month+"-"+pad(d),x=map[r.u.email+"|"+k],ac=canEdit()?`data-a="entry" data-e="${esc(r.u.email)}" data-v="${k}"`:"";return x&&x.approval!=="Rejected"?`<td class="c ${ST[x.status]} ${x.approval}" ${ac}>${ST[x.status]}</td>`:`<td class="c mu" ${ac}>·</td>`}).join("")}</tr>`).join("")}
- <tr><td><b>Present per day</b></td>${days.map(d=>{const k=S.month+"-"+pad(d);return`<td>${F(S.mrecs).filter(r=>r.date===k&&r.approval==="Approved"&&r.status==="Present").length||""}</td>`}).join("")}</tr></table></div></div>`;
+ <div class="card"><div class="row"><h2 class="sp">Member-wise</h2><button data-a="csv1">Download CSV</button></div><div class="tw"><table><tr><th>Member</th>${mt?"<th>Team</th>":""}<th>Present</th><th>Half-day</th><th>Absent</th><th>Leave</th><th>Week off</th><th>Pending</th><th>No data</th><th>Active % (all days)</th><th>Attendance % (excl. week off)</th></tr>
+ ${rows.map(r=>`<tr><td>${esc(r.u.name)}</td>${mt?`<td>${esc(tn(r.u.team))}</td>`:""}<td>${r.c.Present}</td><td>${r.c.Halfday}</td><td>${r.c.Absent}</td><td>${r.c.Leave}</td><td>${r.c.Weekoff}</td><td>${r.pend}</td><td>${r.un}</td><td>${r.act==null?"-":r.act+"%"}</td><td><b>${r.pct==null?"-":r.pct+"%"}</b></td></tr>`).join("")}</table></div></div>
+ <div class="card"><div class="row"><h2 class="sp">Team-wise report</h2><button data-a="csv2">Download CSV</button></div><p class="mu">P present, H half-day, A absent, L leave, W week off, ? pending. Dashed means a request is pending.${canEdit()?" Tap a cell to set or change a day.":""}</p><div class="tw"><table><tr><th>Member</th>${days.map(d=>`<th>${d}</th>`).join("")}</tr>
+ ${rows.map(r=>`<tr><td>${esc(r.u.name)}</td>${days.map(d=>{const k=S.month+"-"+pad(d),ds=dayStatus(r.u.email,k),pd=ds.a&&ds.a.approval==="Pending",ac=canEdit()?`data-a="entry" data-e="${esc(r.u.email)}" data-v="${k}"`:"";return`<td class="c ${CODE[ds.st]||"mu"} ${pd?"Pending":""}" ${ac}>${ds.st==="Pending"?"?":CODE[ds.st]||"·"}</td>`}).join("")}</tr>`).join("")}
+ <tr><td><b>Present per day</b></td>${days.map(d=>{const k=S.month+"-"+pad(d);return`<td>${rows.filter(r=>dayStatus(r.u.email,k).st==="Present").length||""}</td>`}).join("")}</tr></table></div></div>`;
 }
-function charts(rows,n){const days=[...Array(n)].map((_,i)=>i+1),tm=rows.length||1,
- cnt=days.map(d=>{const k=S.month+"-"+pad(d);return F(S.mrecs).filter(r=>r.date===k&&r.approval==="Approved"&&r.status==="Present").length});
- return`<div class="card"><h2>Present per day</h2><div class="bars">${cnt.map((c,i)=>`<div class="bar" style="height:${Math.round(c/tm*100)}%" title="${i+1}: ${c}"></div>`).join("")}</div><div class="lab">${days.map(d=>`<span>${d%5===0||d===1?d:""}</span>`).join("")}</div></div>
+function charts(rows,n){const days=[...Array(n)].map((_,i)=>i+1),tm2=rows.length||1,
+ cnt=days.map(d=>{const k=S.month+"-"+pad(d);return rows.filter(r=>dayStatus(r.u.email,k).st==="Present").length});
+ return`<div class="card"><h2>Present per day</h2><div class="bars">${cnt.map((c,i)=>`<div class="bar" style="height:${Math.round(c/tm2*100)}%" title="${i+1}: ${c}"></div>`).join("")}</div><div class="lab">${days.map(d=>`<span>${d%5===0||d===1?d:""}</span>`).join("")}</div></div>
  <div class="card"><h2>Attendance % by member</h2>${rows.filter(r=>r.pct!=null).sort((a,b)=>b.pct-a.pct).map(r=>`<div class="hb"><span>${esc(r.u.name)}</span><i><u style="width:${Math.min(100,r.pct)}%"></u></i><b>${r.pct}%</b></div>`).join("")||`<p class="mu">No data yet for this month.</p>`}</div>`}
-function logV(){const L=F(S.log);return`<div class="card"><div class="row"><h2 class="sp">Activity log</h2><input type="month" value="${S.month}" data-c="rmonth" style="width:auto"></div>${L.length?L.map(l=>`<div class="item"><div><b>${esc(l.action)}</b>, ${esc((S.users.find(u=>u.email===l.email)||{}).name||l.email)}${l.date?", "+nice(l.date):""}${l.note?`<div class="mu">${esc(l.note)}</div>`:""}</div><div class="mu">${esc(l.by)}<br>${l.at?l.at.toDate().toLocaleString("en-IN"):""}</div></div>`).join(""):`<p class="mu">No activity this month.</p>`}</div>`}
-
+function logV(){const L=F(S.log);return`<div class="card"><div class="row"><h2 class="sp">Activity log</h2><input type="month" value="${S.month}" data-c="rmonth" style="width:auto"></div>${L.length?L.map(l=>`<div class="item"><div><b>${esc(l.action)}</b>${l.email?", "+esc((S.users.find(u=>u.email===l.email)||{}).name||l.email):""}${l.date?", "+nice(l.date):""}${l.note?`<div class="mu">${esc(l.note)}</div>`:""}</div><div class="mu">${esc(l.by)}<br>${l.at?l.at.toDate().toLocaleString("en-IN"):""}</div></div>`).join(""):`<p class="mu">No activity this month.</p>`}</div>`}
+const idOf=x=>(x.dialerId||x.email).toLowerCase();
+const scopeMembers=()=>S.users.filter(x=>x.role==="member"&&x.active!==false&&(me.role==="admin"?actTeams().includes(x.team):x.team===me.team));
+function uploadV(){
+ const u=S.up,msg=S.upmsg?`<div class="msg">${esc(S.upmsg)}</div>`:"";
+ const head=`<div class="card"><h2>Upload daily call file</h2><p class="mu">Choose the dialer CSV. It is read on your computer. Phone numbers and call rows are never uploaded. Only each counsellor's daily talktime and effective calls are saved.</p><input type="file" accept=".csv,text/csv" data-c="file"></div>${msg}`;
+ if(!u)return head;
+ const mm=scopeMembers(),set=new Set(mm.map(idOf)),rows=[];
+ u.dates.forEach(d=>mm.forEach(x=>{const a=u.agg.get(idOf(x)+"|"+d),c={talkSec:a?a.talk:0,ec:a?a.ec:0};rows.push({x,d,c,t:tier(c)})}));
+ const unk=[...u.ids.entries()].filter(([id])=>!set.has(id)).sort((a,b)=>b[1].talk-a[1].talk),cnt=k=>rows.filter(r=>r.t.st===k).length;
+ return head+`<div class="card"><h2>Preview: ${u.dates.map(nice).join(", ")}</h2><p class="mu">${u.calls.toLocaleString("en-IN")} calls read from ${esc(S.upname||"the file")}. ${u.skipped.toLocaleString("en-IN")} calls had no counsellor and were ignored.</p>
+ <div class="stat"><div><b>${cnt("Present")}</b><span>Present</span></div><div><b>${cnt("Halfday")}</b><span>Half-day</span></div><div><b>${cnt("Absent")}</b><span>Absent</span></div><div><b>${mm.length}</b><span>Members checked</span></div></div>
+ <button class="pri" data-a="upsave" ${mm.length?"":"disabled"}>Save results</button></div>
+ <div class="card"><h2>Results by counsellor</h2><div class="tw"><table><tr><th>Counsellor</th>${multi()?"<th>Team</th>":""}${u.dates.length>1?"<th>Date</th>":""}<th>Talktime</th><th>Effective calls</th><th>Result</th></tr>
+ ${rows.sort((a,b)=>b.c.talkSec-a.c.talkSec).map(r=>`<tr><td>${esc(r.x.name)}</td>${multi()?`<td>${esc(tn(r.x.team))}</td>`:""}${u.dates.length>1?`<td>${nice(r.d)}</td>`:""}<td>${hm(r.c.talkSec)}</td><td>${r.c.ec}</td><td><span class="chip ${CODE[r.t.st]}">${LB[r.t.st]}</span>${r.t.req?` <span class="mu">can request Present</span>`:""}</td></tr>`).join("")}</table></div></div>
+ ${unk.length?`<div class="card"><h2>IDs not in your team (${unk.length})</h2><p class="mu">These User IDs are in the file but are not members of ${me.role==="admin"?"any active team":"your team"}. Add the ones that belong to you.</p>${me.role==="admin"?`<select id="uteam" style="margin-bottom:8px">${actTeams().map(t=>`<option value="${t}">${esc(tn(t))}</option>`).join("")}</select>`:""}
+ ${unk.slice(0,60).map(([id,i])=>`<div class="item"><div><b>${esc(i.name)}</b><div class="mu">${esc(id)}, ${hm(i.talk)} talktime</div></div><button data-a="upadd" data-e="${esc(id)}" data-n="${esc(i.name)}">Add as member</button></div>`).join("")}${unk.length>60?`<p class="mu">Showing the first 60.</p>`:""}</div>`:""}`;
+}
 function memV(){
  const at=actTeams(),mt=me.role==="admin"?(S.mt&&at.includes(S.mt)?S.mt:at[0]):me.team;
  if(!mt)return`<div class="card"><h2>Members</h2><p class="mu">Create a team first in the Admin tab.</p></div>`;
@@ -187,7 +282,7 @@ function memV(){
  return`<div class="card"><h2>Add a member</h2>${me.role==="admin"?`<label>Team</label><select data-c="mt">${at.map(t=>`<option value="${t}" ${t===mt?"selected":""}>${esc(tn(t))}</option>`).join("")}</select>`:`<p class="mu">Team: ${esc(tn(mt))}</p>`}
  <label>Name</label><input id="nn"><label>Google email address</label><input id="ne" type="email" placeholder="name@gmail.com">
  <div style="margin-top:12px"><button class="pri" data-a="adduser" data-t="${mt}">Add member</button></div></div>
- <div class="card"><h2>Members of ${esc(tn(mt))} (${ms.length})</h2>${ms.map(u=>`<div class="item"><div><b>${esc(u.name)}</b><div class="mu">${esc(u.email)}</div></div><div class="row"><button data-a="uedit" data-e="${esc(u.email)}">Edit</button><button data-a="tog" data-e="${esc(u.email)}">${u.active===false?"Reactivate":"Deactivate"}</button><button class="no" data-a="udel" data-e="${esc(u.email)}">Delete</button></div></div>`).join("")||`<p class="mu">No members yet.</p>`}</div>`;
+ <div class="card"><h2>Members of ${esc(tn(mt))} (${ms.length})</h2>${ms.map(u=>`<div class="item"><div><b>${esc(u.name)}</b><div class="mu">${esc(u.email)}${u.dialerId?", dialer ID: "+esc(u.dialerId):""}</div></div><div class="row"><button data-a="uedit" data-e="${esc(u.email)}">Edit</button><button data-a="tog" data-e="${esc(u.email)}">${u.active===false?"Reactivate":"Deactivate"}</button><button class="no" data-a="udel" data-e="${esc(u.email)}">Delete</button></div></div>`).join("")||`<p class="mu">No members yet.</p>`}</div>`;
 }
 function admV(){
  const at=actTeams(),mg=S.users.filter(u=>u.role==="manager").sort((a,b)=>a.name.localeCompare(b.name)),sr=S.users.filter(u=>u.role==="senior").sort((a,b)=>a.name.localeCompare(b.name)),
@@ -206,18 +301,21 @@ function admV(){
 const dl=(name,rows)=>{const t=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download=name;a.click()};
 const lg=(email,date,action,note,team)=>addDoc(collection(db,"log"),{at:serverTimestamp(),by:me.email,email,date,action,note:note||"",team,month:TODAY().slice(0,7)}).catch(()=>{});
 const decide=async(r,v,note)=>{await updateDoc(doc(db,A,r.email+"_"+r.date),{approval:v,decidedBy:me.email,decidedAt:serverTimestamp(),decisionNote:note||""});await lg(r.email,r.date,v,note,r.team)};
-function pickDate(v){S.date=v;const ex=S.recs.find(r=>r.date===v);S.status=ex&&ex.approval==="Pending"?ex.status:null;S.reason=null;render()}
+function pickDate(v){S.date=v;const ex=S.att[key(me.email,v)];S.status=ex&&ex.approval==="Pending"?ex.status:null;S.reason=null;render()}
 const need=(c,m)=>{if(!c)toast(m);return !c};
 const act={
  in:()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert("Sign-in failed: "+e.code)),
  out:()=>signOut(auth),
  tab:async d=>{S.tab=d.v;await go()},
  pick:d=>{S.status=d.v;render()},
- edit:d=>{pickDate(d.v);window.scrollTo(0,0)},
- save:async()=>{const ex=S.recs.find(r=>r.date===S.date),status=S.status||(ex&&ex.status),reason=(S.reason??(ex?ex.reason:"")).trim();
-  if(status&&(!S.date||!okDate(S.date,status)))return toast(status==="Present"?"Present can be marked for the last 5 days up to today only. Ask your manager for older dates.":"Leave, half-day and week off can be set 15 days back to 15 days ahead.");
-  if(!status)return toast("Choose a status first.");
-  if((status==="Leave"||status==="Halfday")&&!reason)return toast("Please add a reason.");
+ edit:d=>{S.mtab="req";pickDate(d.v);window.scrollTo(0,0)},
+ mtab:d=>{S.mtab=d.v;render()},
+ selday:d=>{S.sel=d.v;render()},
+ reqday:d=>{S.mtab="req";pickDate(d.v);window.scrollTo(0,0)},
+ save:async()=>{const ex=S.att[key(me.email,S.date)],status=S.status||(ex&&ex.status),reason=(S.reason??(ex?ex.reason:"")).trim(),el=eligible(S.date);
+  if(!status)return toast("Choose what you want to request.");
+  if(!el.includes(status))return toast(noReason(S.date));
+  if(status!=="Weekoff"&&!reason)return toast("Please add a reason.");
   try{await setDoc(doc(db,A,me.email+"_"+S.date),{email:me.email,name:me.name,date:S.date,month:S.date.slice(0,7),team:me.team,status,reason,approval:"Pending",updatedAt:serverTimestamp()});S.status=null;S.reason=null;await load();toast("Request sent for approval.")}catch(e){toast("Could not save: "+e.code)}},
  withdraw:async()=>{if(!confirm("Withdraw this request?"))return;try{await deleteDoc(doc(db,A,me.email+"_"+S.date));S.status=null;S.reason=null;await load();toast("Request withdrawn.")}catch(e){toast("Could not withdraw: "+e.code)}},
  dec:async d=>{const r=S.pend.find(x=>x.email+"_"+x.date===d.id);if(!r)return;let n="";
@@ -225,17 +323,19 @@ const act={
   try{await decide(r,d.v,n);await go()}catch(e){toast("Failed: "+e.code)}},
  allok:async()=>{const p=F(S.pend);if(!confirm(`Approve all ${p.length} pending requests?`))return;try{await Promise.all(p.map(r=>decide(r,"Approved")));await go()}catch(e){toast("Failed: "+e.code)}},
  setday:async d=>{S.day=d.v;await go()},
- entry:d=>{const e=d.e||"",dt=d.v||S.day,ex=[...S.mrecs,...S.today,...S.pend].find(r=>r.email===e&&r.date===dt);
-  $("#dlg").innerHTML=`<h2>Add or change entry</h2><label>Member</label><select id="em">${members().map(x=>`<option value="${esc(x.email)}" ${x.email===e?"selected":""}>${esc(x.name)}${multi()?" ("+esc(tn(x.team))+")":""}</option>`).join("")}</select>
+ entry:d=>{const e=d.e||"",dt=d.v||S.day,ex=S.att[key(e,dt)];
+  $("#dlg").innerHTML=`<h2>Add or change entry</h2><p class="mu">${esc(entryInfo(e,dt))}</p><label>Member</label><select id="em">${members().map(x=>`<option value="${esc(x.email)}" ${x.email===e?"selected":""}>${esc(x.name)}${multi()?" ("+esc(tn(x.team))+")":""}</option>`).join("")}</select>
   <label>Date</label><input id="ed" type="date" value="${dt}"><label>Status</label><select id="es">${Object.keys(LB).map(k=>`<option value="${k}" ${ex&&ex.status===k?"selected":""}>${LB[k]}</option>`).join("")}</select>
-  <label>Note</label><input id="en" value="${esc(ex?ex.reason:"")}"><div class="row" style="margin-top:14px"><button class="pri" data-a="saveentry">Save as approved</button><button class="no" data-a="clearentry">Clear entry</button><button data-a="close">Cancel</button></div>`;$("#dlg").showModal()},
+  <label>Note</label><input id="en" value="${esc(ex?ex.reason:"")}"><div class="row" style="margin-top:14px"><button class="pri" data-a="saveentry">Save as approved</button><button class="no" data-a="clearentry">Clear override</button><button data-a="close">Cancel</button></div>`;$("#dlg").showModal()},
  close:()=>$("#dlg").close(),
  saveentry:async()=>{const e=$("#em").value,u=S.users.find(x=>x.email===e),date=$("#ed").value;if(!e||!date||!u)return;
   try{await setDoc(doc(db,A,e+"_"+date),{email:e,name:u.name,date,month:date.slice(0,7),team:u.team,status:$("#es").value,reason:$("#en").value.trim(),approval:"Approved",decidedBy:me.email,decidedAt:serverTimestamp(),updatedAt:serverTimestamp()});await lg(e,date,"Set "+LB[$("#es").value],$("#en").value.trim(),u.team);$("#dlg").close();await go()}catch(x){alert("Failed: "+x.code)}},
  clearentry:async()=>{const e=$("#em").value,date=$("#ed").value,u=S.users.find(x=>x.email===e);if(!u||!confirm("Delete this entry?"))return;try{await deleteDoc(doc(db,A,e+"_"+date));await lg(e,date,"Cleared entry","",u.team);$("#dlg").close();await go()}catch(x){alert("Failed: "+x.code)}},
  adduser:async d=>{const name=$("#nn").value.trim(),email=$("#ne").value.trim().toLowerCase();if(!name||!/^\S+@\S+\.\S+$/.test(email))return toast("Enter a name and a valid email.");
   try{await setDoc(doc(db,"users",email),{name,email,team:d.t,role:"member",active:true});await go();toast(name+" added.")}catch(e){toast("Could not add: "+e.code+". This email may already belong to someone in another team.")}},
- uedit:async d=>{const u=S.users.find(x=>x.email===d.e),n=prompt("Name",u.name);if(n===null)return;if(!n.trim())return toast("Name can't be empty.");try{await updateDoc(doc(db,"users",d.e),{name:n.trim()});await go();toast("Updated.")}catch(e){toast("Failed: "+e.code)}},
+ uedit:async d=>{const u=S.users.find(x=>x.email===d.e),n=prompt("Name",u.name);if(n===null)return;if(!n.trim())return toast("Name can't be empty.");const f={name:n.trim()};
+  if(me.role==="admin"){const di=prompt("Dialer User ID, only if it is different from the Google email (leave empty if the same)",u.dialerId||"");if(di===null)return;f.dialerId=di.trim().toLowerCase()}
+  try{await updateDoc(doc(db,"users",d.e),f);await go();toast("Updated.")}catch(e){toast("Failed: "+e.code)}},
  tog:async d=>{const u=S.users.find(x=>x.email===d.e);try{await updateDoc(doc(db,"users",d.e),{active:u.active===false});await go()}catch(e){toast("Failed: "+e.code)}},
  udel:async d=>{const u=S.users.find(x=>x.email===d.e);if(!u||!confirm(`Delete ${u.name} (${u.email})? They will no longer be able to sign in. Their past attendance records stay saved but will not appear in reports. To keep them in reports, use Deactivate instead.`))return;try{await deleteDoc(doc(db,"users",d.e));await go();toast(u.name+" deleted.")}catch(e){toast("Failed: "+e.code)}},
  tdel:async d=>{const t=S.teams.find(x=>x.id===d.t),n=S.users.filter(u=>u.team===d.t).length;if(n)return toast(`${t.name} still has ${n} people (members or manager). Delete them or move the manager to another team first.`);if(!confirm(`Delete the team ${t.name}? Past attendance records stay saved but will not appear in reports.`))return;try{await deleteDoc(doc(db,"teams",d.t));await go();toast("Team deleted.")}catch(e){toast("Failed: "+e.code)}},
@@ -248,11 +348,30 @@ const act={
  addsr:async()=>{const name=$("#sn").value.trim(),email=$("#sm").value.trim().toLowerCase();if(!name||!/^\S+@\S+\.\S+$/.test(email))return toast("Enter a name and a valid email.");
   if(S.users.some(u=>u.email===email))return toast("This email is already in the system.");
   try{await setDoc(doc(db,"users",email),{name,email,role:"senior",teams:[],active:true});await go();toast(name+" added. Tick the teams they should see.")}catch(e){toast("Failed: "+e.code)}},
- csv1:()=>{const{rows}=calc();dl(`attendance-members-${S.month}.csv`,[["Member","Email","Team","Present","Half-day","Leave","Week off","Absent","Pending","No entry","Active % (all days)","Attendance % (excl. week off)"],...rows.map(r=>[r.u.name,r.u.email,tn(r.u.team),r.c.Present,r.c.Halfday,r.c.Leave,r.c.Weekoff,r.c.Absent,r.pend,r.un,r.act==null?"":r.act,r.pct==null?"":r.pct])])},
- csv2:()=>{const{rows,n}=calc(),map={};F(S.mrecs).forEach(r=>map[r.email+"|"+r.date]=r);dl(`attendance-grid-${S.month}.csv`,[["Member","Team",...[...Array(n)].map((_,i)=>i+1)],...rows.map(r=>[r.u.name,tn(r.u.team),...[...Array(n)].map((_,i)=>{const x=map[r.u.email+"|"+S.month+"-"+pad(i+1)];return x&&x.approval==="Approved"?ST[x.status]:x&&x.approval==="Pending"?ST[x.status]+"?":""})])])},
- csv3:()=>dl(`attendance-entries-${S.month}.csv`,[["Member","Email","Team","Date","Status","Approval","Reason","Decision note","Decided by"],...F(S.mrecs).sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name)).map(r=>[r.name,r.email,tn(r.team),r.date,LB[r.status],r.approval,r.reason||"",r.decisionNote||"",r.decidedBy||""])])
+ csv1:()=>{const{rows}=calc();dl(`attendance-members-${S.month}.csv`,[["Member","Email","Team","Present","Half-day","Leave","Week off","Absent","Pending","No data","Active % (all days)","Attendance % (excl. week off)"],...rows.map(r=>[r.u.name,r.u.email,tn(r.u.team),r.c.Present,r.c.Halfday,r.c.Leave,r.c.Weekoff,r.c.Absent,r.pend,r.un,r.act==null?"":r.act,r.pct==null?"":r.pct])])},
+ csv2:()=>{const{rows,n}=calc();dl(`attendance-grid-${S.month}.csv`,[["Member","Team",...[...Array(n)].map((_,i)=>i+1)],...rows.map(r=>[r.u.name,tn(r.u.team),...[...Array(n)].map((_,i)=>{const ds=dayStatus(r.u.email,S.month+"-"+pad(i+1));return ds.st==="Pending"?"?":CODE[ds.st]||""})])])},
+ csv3:()=>{const{rows,n}=calc(),out=[["Member","Email","Team","Date","Status","Source","Talktime (h:mm)","Effective calls","Calls","First call","Last call","Request pending","Note"]];
+  rows.forEach(r=>{for(let d=1;d<=n;d++){const k=S.month+"-"+pad(d),ds=dayStatus(r.u.email,k);if(ds.st==="Future"||ds.st==="Awaiting")continue;
+   out.push([r.u.name,r.u.email,tn(r.u.team),k,LB[ds.st]||ds.st,ds.src==="calls"?"Call data":"Manager or approved request",ds.c?hm(ds.c.talkSec):"",ds.c?ds.c.ec:"",ds.c?ds.c.calls:"",ds.c&&ds.c.first!=null?tm(ds.c.first):"",ds.c&&ds.c.last!=null?tm(ds.c.last):"",ds.a&&ds.a.approval==="Pending"?"Yes":"",ds.a?(ds.a.reason||"")+(ds.a.decisionNote?" / "+ds.a.decisionNote:""):""])}});
+  dl(`attendance-daily-${S.month}.csv`,out)},
+ upsave:async()=>{const u=S.up,mm=scopeMembers();if(!u||!mm.length)return;
+  if(!mm.some(x=>u.dates.some(d=>u.agg.has(idOf(x)+"|"+d))))return toast("None of the counsellors in this file are members of your team. Nothing was saved.");
+  if(!confirm(`Save call results for ${u.dates.map(nice).join(", ")}? Existing call data for these dates will be replaced.`))return;
+  try{const ops=[];u.dates.forEach(d=>mm.forEach(x=>{const a=u.agg.get(idOf(x)+"|"+d);ops.push([doc(db,"calls",x.email+"_"+d),{email:x.email,name:x.name,team:x.team,date:d,month:d.slice(0,7),talkSec:a?a.talk:0,ec:a?a.ec:0,calls:a?a.calls:0,first:a?a.first:null,last:a?a.last:null,uploadedBy:me.email,uploadedAt:serverTimestamp()}])}));
+   for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(([r,d])=>b.set(r,d));await b.commit()}
+   for(const t of new Set(mm.map(x=>x.team)))await lg("",u.dates[0],"Uploaded call data",mm.filter(x=>x.team===t).length+" counsellors, "+u.dates.length+" day(s)",t);
+   S.up=null;S.upmsg="Saved. Results are now live in Reports and on each counsellor's calendar.";await go()}catch(e){toast("Could not save: "+e.code)}},
+ upadd:async d=>{const team=me.role==="admin"?($("#uteam")||{}).value:me.team;if(!team)return toast("Choose a team first.");
+  try{await setDoc(doc(db,"users",d.e),{name:d.n,email:d.e,team,role:"member",active:true});await go()}catch(e){toast("Could not add: "+e.code+". This ID may already belong to another team.")}},
 };
-const chg={
+async function readFile(f){
+ if(!f)return;
+ S.up=null;S.upname=f.name;S.upmsg="Reading "+f.name+"…";render();
+ try{const r=aggregate(await f.text());
+  if(!r.ok){S.upmsg="This file does not look like the dialer call report. It needs the columns User ID, Call Time and User Talk Time.";return render()}
+  if(!r.agg.size){S.upmsg="No counsellor calls found in this file.";return render()}
+  S.up=r;S.upmsg="";render()}catch(e){S.upmsg="Could not read the file: "+e.message;render()}}
+const chg={file:(v,el)=>readFile(el.files[0]),
  day:async v=>{if(v){S.day=v;await go()}},date:v=>v&&pickDate(v),month:v=>{S.month=v;render()},
  rmonth:async v=>{if(v){S.month=v;await go()}},tf:v=>{S.tf=v;render()},mt:v=>{S.mt=v;render()},
  mgrteam:async(v,el)=>{try{await updateDoc(doc(db,"users",el.dataset.e),{team:v});await go();toast("Manager moved to "+tn(v)+".")}catch(e){toast("Failed: "+e.code)}},
