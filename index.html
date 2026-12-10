@@ -13,7 +13,7 @@ header{background:var(--cd);border-bottom:1px solid var(--ln);position:sticky;to
 .hd b{font-size:17px}.hd small{display:block;color:var(--mu);font-size:12px;line-height:1.2}.sp{flex:1}
 main{max-width:1000px;margin:auto;padding:16px}
 .card{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:14px}
-h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 6px}
+h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:0 0 12px;padding-left:12px;border-left:5px solid var(--ac)}h3{font-size:14px;margin:14px 0 6px}
 button,input,select,textarea{font:inherit;color:var(--tx)}
 button{cursor:pointer;border:1px solid var(--ln);background:var(--cd);border-radius:10px;padding:9px 14px}
 button.pri{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:700}
@@ -25,7 +25,7 @@ label{font-size:13px;color:var(--mu);display:block;margin:10px 0 4px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tile{padding:14px 4px;text-align:center;font-weight:700;border-width:2px}
 .tile.sel{border-color:var(--ac);background:var(--acl)}
-.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;align-items:center}.tabs button{white-space:nowrap}.tabs .on{background:var(--ac);color:var(--acf);border-color:var(--ac)}.tabs select{width:auto;margin-left:auto}
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;align-items:center}.tabs button{white-space:nowrap;border-top:3px solid var(--tc,var(--ln));font-weight:600}.tabs .on{background:var(--tc,var(--ac));color:#fff;border-color:var(--tc,var(--ac))}.tabs select{width:auto;margin-left:auto}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
 .chip.P{background:var(--Pb);color:var(--P)}.chip.H{background:var(--Hb);color:var(--H)}.chip.L{background:var(--Lb);color:var(--L)}.chip.W{background:var(--Wb);color:var(--W)}.chip.A{background:var(--Ab);color:var(--A)}
@@ -44,6 +44,18 @@ td.c{font-weight:700;cursor:pointer;min-width:26px}td.P{background:var(--Pb);col
 .day{padding:6px 0;display:flex;flex-direction:column;align-items:center;font-size:11px;border:2px solid transparent;border-radius:10px;background:var(--bg);min-height:48px}.day b{font-size:14px}
 .day.P{background:var(--Pb);color:var(--P)}.day.H{background:var(--Hb);color:var(--H)}.day.L{background:var(--Lb);color:var(--L)}.day.W{background:var(--Wb);color:var(--W)}.day.A{background:var(--Ab);color:var(--A)}.day.Pending{outline:1.5px dashed currentColor;outline-offset:-3px}.day.sel{border-color:var(--ac)}.day.blank{visibility:hidden}
 .leg{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mu)}
+.login h2,dialog h2{border:0;padding:0}
+.hero{background:linear-gradient(135deg,#4338ca,#7c3aed 60%,#db2777);color:#fff;border-radius:16px;padding:18px;margin-bottom:14px}
+.hero h2{border:0;padding:0;color:#fff;font-size:24px;margin:0 0 2px}.hero .sub2{opacity:.9;font-size:14px}
+.hero .big{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.hero .big div{background:rgba(255,255,255,.16);border-radius:12px;padding:10px 14px;min-width:110px}.hero .big b{font-size:26px;display:block;line-height:1.15}.hero .big span{font-size:12px;opacity:.92}
+.hero input,.hero button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45)}
+.sub{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.sub button{border-radius:99px;border:2px solid var(--tc);color:var(--tc);background:transparent;font-weight:700;padding:8px 16px}.sub button.on{background:var(--tc);color:#fff}
+.stat div.P{background:var(--Pb);color:var(--P)}.stat div.H{background:var(--Hb);color:var(--H)}.stat div.L{background:var(--Lb);color:var(--L)}.stat div.W{background:var(--Wb);color:var(--W)}.stat div.A{background:var(--Ab);color:var(--A)}.stat div[class] span{color:inherit;opacity:.85}
+.names{display:flex;flex-wrap:wrap;gap:6px}.nm{background:var(--bg);border-radius:99px;padding:4px 12px;font-size:13px}.nm small{color:var(--mu);margin-left:4px}
+.rk{display:inline-block;width:26px;height:26px;border-radius:50%;line-height:26px;text-align:center;font-weight:700;font-size:12px;background:var(--bg)}.rk1{background:#fde68a;color:#92400e}.rk2{background:#e2e8f0;color:#334155}.rk3{background:#fed7aa;color:#9a3412}
+.bars2{display:flex;align-items:flex-end;gap:3px;height:140px}.sb{flex:1;height:100%;display:flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;background:var(--bg)}.sb u{display:block;text-decoration:none}
+.mix{display:flex;height:36px;border-radius:10px;overflow:hidden;font-size:12px;color:#fff;font-weight:700}.mix div{display:flex;align-items:center;justify-content:center;min-width:0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .login{text-align:center;padding:60px 16px}.login img{width:96px;height:96px;border-radius:50%;object-fit:cover}
 dialog{border:1px solid var(--ln);border-radius:14px;background:var(--cd);color:var(--tx);width:min(420px,92vw)}
 .msg{padding:10px 12px;border-radius:10px;background:var(--acl);margin-bottom:12px;font-size:14px}
@@ -122,7 +134,7 @@ function planImport(rows,teams,users){
 /*PURE-END*/
 const okDate=(d,st)=>{const t=new Date(),a=st==="Present"?5:15,b=st==="Present"?0:15;return d>=iso(addD(t,-a))&&d<=iso(addD(t,b))};
 const chip=r=>`<span class="chip ${ST[r.status]} ${r.approval}">${LB[r.status]}</span> <span class="mu">${r.approval}${r.decisionNote?": "+esc(r.decisionNote):""}</span>`;
-const S={imp:null,view:null,tab:"req",date:TODAY(),status:null,reason:null,month:TODAY().slice(0,7),day:TODAY(),tf:"all",mt:"",teams:[],users:[],recs:[],pend:[],mrecs:[],log:[],calls:{},att:{},up:null,upmsg:"",mtab:"cal",sel:null,msg:""};
+const S={sub:"att",imp:null,view:null,tab:"req",date:TODAY(),status:null,reason:null,month:TODAY().slice(0,7),day:TODAY(),tf:"all",mt:"",teams:[],users:[],recs:[],pend:[],mrecs:[],log:[],calls:{},att:{},up:null,upmsg:"",mtab:"cal",sel:null,msg:""};
 let me=null;const app=$("#app");
 const who=()=>S.view||me;
 const staff=()=>me&&me.role!=="member",canEdit=()=>me&&(me.role==="admin"||me.role==="manager");
@@ -141,7 +153,7 @@ onAuthStateChanged(auth,async u=>{
  if(email===ADMIN)me={email,name:u.displayName||"Admin",role:"admin"};
  else{try{const d=await getDoc(doc(db,"users",email));if(d.exists()&&d.data().active!==false){const x=d.data();if((x.role==="member"||x.role==="manager")&&x.team||x.role==="senior")me={...x,email}}}catch(e){}}
  if(!me)return app.innerHTML=`<div class="card"><h2>Not registered</h2><p>${esc(email)} has not been added yet, or has no team assigned. Ask your manager to add this email, then sign in again.</p><button data-a="out">Sign out</button></div>`;
- S.tab=me.role==="senior"?"home":"up";S.mtab="cal";S.tf="all";
+ S.tab="data";S.sub="att";S.mtab="cal";S.tf="all";
  go();
 });
 function login(){app.innerHTML=`<div class="login"><img src="logo.png" alt="PW"><h2 style="margin-top:16px;font-size:22px">PW Attendance</h2><p class="mu">Sign in with your Google account to mark attendance.</p><button class="pri" data-a="in">Sign in with Google</button></div>`}
@@ -159,7 +171,7 @@ async function load(){
  S.pend=(await per(A,where("approval","==","Pending"))).sort((a,b)=>a.date.localeCompare(b.date));
  const ms=new Set();
  if(S.tab==="rep")ms.add(S.month);
- else if(S.tab==="req"||S.tab==="home"){ms.add(S.day.slice(0,7));ms.add(TODAY().slice(0,7));if(+TODAY().slice(8)<=5)ms.add(iso(addD(new Date(),-5)).slice(0,7))}
+ else if(S.tab==="req"||S.tab==="data"){ms.add(S.day.slice(0,7));ms.add(TODAY().slice(0,7));if(+TODAY().slice(8)<=5)ms.add(iso(addD(new Date(),-5)).slice(0,7))}
  S.calls={};S.att={};S.mrecs=[];
  for(const m of ms){const cs=await per("calls",where("month","==",m)),as=await per(A,where("month","==",m));cs.forEach(x=>S.calls[key(x.email,x.date)]=x);as.forEach(x=>{S.att[key(x.email,x.date)]=x;S.mrecs.push(x)})}
  if(S.tab==="log")S.log=(await per("log",where("month","==",S.month))).sort((a,b)=>((b.at&&b.at.seconds)||0)-((a.at&&a.at.seconds)||0)).slice(0,80);
@@ -226,45 +238,57 @@ function reqM(){
 
 /* staff */
 const members=()=>F(S.users.filter(u=>u.role==="member"&&u.active!==false)).sort((a,b)=>a.name.localeCompare(b.name));
+const TC={data:"#6366f1",req:"#f59e0b",rep:"#0ea5e9",up:"#10b981",mem:"#8b5cf6",log:"#64748b",adm:"#e11d48"};
 function mgr(){
- const tabs=me.role==="senior"?[["home","Overview"],["req","Approvals"],["rep","Reports"],["log","Log"]]:[["up","Upload"],["req","Requests"],["rep","Reports"],["mem","Members"],["log","Log"],...(me.role==="admin"?[["adm","Admin"]]:[])];
- const sc=scope(),sel=sc.length>1&&["req","home","rep","log"].includes(S.tab)?`<select data-c="tf"><option value="all">All teams</option>${sc.map(t=>`<option value="${t}" ${S.tf===t?"selected":""}>${esc(tn(t))}</option>`).join("")}</select>`:"";
+ const tabs=me.role==="senior"?[["data","Data"],["req","Approvals"],["rep","Reports"],["log","Log"]]:[["data","Data"],["req","Requests"],["rep","Reports"],["up","Upload"],["mem","Members"],["log","Log"],...(me.role==="admin"?[["adm","Admin"]]:[])];
+ const sc=scope(),sel=sc.length>1&&["data","req","rep","log"].includes(S.tab)?`<select data-c="tf"><option value="all">All teams</option>${sc.map(t=>`<option value="${t}" ${S.tf===t?"selected":""}>${esc(tn(t))}</option>`).join("")}</select>`:"";
  const nP=F(S.pend).length;
- const body=S.tab==="up"?uploadV():S.tab==="req"?(me.role==="senior"?pendCard():pendCard()+dayCard()+breakCard()+missCard()):S.tab==="home"?dayCard()+breakCard()+missCard():S.tab==="rep"?repV():S.tab==="log"?logV():S.tab==="mem"?memV():admV();
+ const body=S.tab==="data"?dataV():S.tab==="req"?pendCard():S.tab==="up"?uploadV():S.tab==="rep"?repV():S.tab==="log"?logV():S.tab==="mem"?memV():admV();
  if(!sc.length&&me.role!=="admin")return`<div class="card"><h2>No teams assigned yet</h2><p class="mu">Ask the admin to assign a team to you.</p></div>`;
- return`<div class="tabs">${tabs.map(([k,l])=>`<button class="${S.tab===k?"on":""}" data-a="tab" data-v="${k}">${l}${k==="req"&&nP?` (${nP})`:""}</button>`).join("")}${sel}</div>`+body;
+ return`<div class="tabs">${tabs.map(([k,l])=>`<button class="${S.tab===k?"on":""}" style="--tc:${TC[k]}" data-a="tab" data-v="${k}">${l}${k==="req"&&nP?` (${nP})`:""}</button>`).join("")}${sel}</div>`+body;
 }
 const tag=r=>multi()?` <span class="mu">${esc(tn(r.team))}</span>`:"";
 const entryInfo=(e,dt)=>{if(!e)return"";const ds=dayStatus(e,dt);return ds.c?`Call data for ${nice(dt)}: talktime ${hm(ds.c.talkSec)}, ${ds.c.ec} effective calls (automatic result: ${LB[tier(ds.c).st]}).`:"No call data for this day yet."};
 const gt=m=>Math.floor(m/60)+"h "+pad(m%60)+"m";
 const brText=c=>((c&&c.breaks)||[]).map(b=>tm(b.f)+" to "+tm(b.t)+" ("+gt(b.t-b.f)+")").join("; ");
-function rep2(L,o){o=o||{};return`<div class="tw"><table><tr><th>#</th><th>Counsellor</th>${o.team?"<th>Team</th>":""}${o.date?"<th>Date</th>":""}<th>Dialed calls</th><th>Effective calls (over 45 sec)</th><th>Effective connected (over 2 min)</th><th>Talktime</th><th>First call</th><th>Last call</th><th>Gaps over 1 hr</th>${o.res?"<th>Result</th>":""}</tr>
- ${L.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td>${o.team?`<td>${esc(tn(x.team))}</td>`:""}${o.date?`<td>${nice(x.d)}</td>`:""}<td>${x.c.calls||0}</td><td>${x.c.ec||0}</td><td>${x.c.ecc||0}</td><td><b>${hm(x.c.talkSec)}</b></td><td>${x.c.first!=null?tm(x.c.first):"-"}</td><td>${x.c.last!=null?tm(x.c.last):"-"}</td><td>${(x.c.breaks||[]).length||""}</td>${o.res?`<td><span class="chip ${CODE[x.t.st]}">${LB[x.t.st]}</span>${x.t.req?` <span class="mu">can request Present</span>`:""}</td>`:""}</tr>`).join("")}</table></div>`}
-const talkCsv=(name,L)=>dl(name,[["Rank","Counsellor","Email","Team","Dialed calls","Effective calls (over 45 sec)","Effective connected (over 2 min)","Talktime (h:mm)","First call","Last call","Gaps over 1 hr"],...L.map((x,i)=>[i+1,x.name,x.email||"",tn(x.team),x.c.calls||0,x.c.ec||0,x.c.ecc||0,hm(x.c.talkSec),x.c.first!=null?tm(x.c.first):"",x.c.last!=null?tm(x.c.last):"",brText(x.c)])]);
+function rep2(L,o){o=o||{};return`<div class="tw"><table><tr><th>#</th><th>Counsellor</th>${o.team?"<th>Team</th>":""}${o.date?"<th>Date</th>":""}<th>Dialed calls</th><th>Effective calls (over 45 sec)</th><th>Effective connected (over 2 min)</th><th>Talktime</th>${o.res?"<th>Result</th>":""}</tr>
+ ${L.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td>${o.team?`<td>${esc(tn(x.team))}</td>`:""}${o.date?`<td>${nice(x.d)}</td>`:""}<td>${x.c.calls||0}</td><td>${x.c.ec||0}</td><td>${x.c.ecc||0}</td><td><b>${hm(x.c.talkSec)}</b></td>${o.res?`<td><span class="chip ${CODE[x.t.st]}">${LB[x.t.st]}</span>${x.t.req?` <span class="mu">can request Present</span>`:""}</td>`:""}</tr>`).join("")}</table></div>`}
+const talkCsv=(name,L)=>dl(name,[["Rank","Counsellor","Email","Team","Dialed calls","Effective calls (over 45 sec)","Effective connected (over 2 min)","Talktime (h:mm)"],...L.map((x,i)=>[i+1,x.name,x.email||"",tn(x.team),x.c.calls||0,x.c.ec||0,x.c.ecc||0,hm(x.c.talkSec)])]);
 const dayList=()=>members().map(u=>({name:u.name,email:u.email,team:u.team,c:S.calls[key(u.email,S.day)]})).filter(x=>x.c).sort((a,b)=>b.c.talkSec-a.c.talkSec);
 function breakCard(){
  const L=members().map(u=>({u,c:S.calls[key(u.email,S.day)]})).filter(x=>x.c&&(x.c.breaks||[]).length).map(x=>({...x,tot:x.c.breaks.reduce((s,b)=>s+b.t-b.f,0)})).sort((a,b)=>b.tot-a.tot);
- return L.length?`<div class="card"><h2>Gaps over 1 hour on ${nice(S.day)} (${L.length})</h2><p class="mu">Time between the end of one call and the start of the next. It could be a break, a system issue, or no leads.</p>${L.map(x=>`<div class="item"><div><b>${esc(x.u.name)}</b>${tag(x.u)}<div class="mu">${brText(x.c)}</div></div><div class="mu">${gt(x.tot)} in total</div></div>`).join("")}</div>`:"";
+ return L.length?`<div class="card"><h2>Gaps over 1 hour on ${nice(S.day)} (${L.length})</h2><p class="mu">Time between the end of one call and the start of the next. It could be a break, a system issue, or no leads.</p>${L.map(x=>`<div class="item"><div><b>${esc(x.u.name)}</b>${tag(x.u)}<div class="mu">${brText(x.c)}</div></div><div class="mu">${gt(x.tot)} in total</div></div>`).join("")}</div>`:`<div class="card"><h2>Gaps over 1 hour</h2><p class="mu">No gaps over 1 hour found for this day.</p></div>`;
 }
 function pendCard(){const p=F(S.pend);
  return`<div class="card"><div class="row"><h2 class="sp">Pending requests (${p.length})</h2>${p.length>1?`<button class="ok" data-a="allok">Approve all</button>`:""}</div>
  ${p.length?p.map(r=>{const c=S.calls[key(r.email,r.date)];return`<div class="item"><div><b>${esc(r.name)}</b>, ${nice(r.date)}${tag(r)}<br>${chip(r)}${c?`<div class="mu">Call data: talktime ${hm(c.talkSec)}, ${c.ec} effective calls</div>`:""}${r.reason?`<div class="mu">${esc(r.reason)}</div>`:""}</div><div class="row"><button class="ok" data-a="dec" data-id="${esc(r.email+"_"+r.date)}" data-v="Approved">Approve</button><button class="no" data-a="dec" data-id="${esc(r.email+"_"+r.date)}" data-v="Rejected">Reject</button></div></div>`}).join(""):`<p class="mu">Nothing waiting. All caught up.</p>`}</div>`;
 }
-function dayCard(){
- const d0=TODAY(),d1=iso(addD(new Date(),-1)),d2=iso(addD(new Date(),-2)),L=members().map(u=>({u,ds:dayStatus(u.email,S.day)})),by=k=>L.filter(x=>x.ds.st===k),
-  aw=L.filter(x=>x.ds.st==="Awaiting"||x.ds.st==="Future"),pd=L.filter(x=>x.ds.a&&x.ds.a.approval==="Pending"),
-  nm=x=>esc(x.u.name)+(x.ds.c?" ("+hm(x.ds.c.talkSec)+")":"")+(x.ds.up?" approved":""),dl2=dayList(),
-  grp=k=>`<div class="item"><div><b>${LB[k]} (${by(k).length})</b><div class="mu">${by(k).map(nm).join(", ")||"None"}</div></div></div>`,
-  dayBtn=(d,l)=>`<button class="${S.day===d?"pri":""}" data-a="setday" data-v="${d}">${l}</button>`;
- return`<div class="card"><h2>Attendance on ${nice(S.day)}</h2>
- <div class="row" style="margin-bottom:12px">${dayBtn(d0,"Today")}${dayBtn(d1,"Yesterday")}${dayBtn(d2,"Day before")}<input type="date" value="${S.day}" max="${d0}" data-c="day" style="width:auto"></div>
- <div class="stat">${["Present","Halfday","Absent","Leave","Weekoff"].map(k=>`<div><b>${by(k).length}</b><span>${LB[k]}</span></div>`).join("")}<div><b>${by("Present").length+by("Halfday").length} of ${L.length}</b><span>Active</span></div><div><b>${pd.length}</b><span>Pending</span></div><div><b>${aw.length}</b><span>No data</span></div></div>
- <details><summary class="mu" style="cursor:pointer;margin:4px 0">Show names (with talktime)</summary>${["Present","Halfday","Absent","Leave","Weekoff"].map(grp).join("")}
- <div class="item"><div><b>Pending requests (${pd.length})</b><div class="mu">${pd.map(x=>esc(x.u.name)+" ("+LB[x.ds.a.status]+")").join(", ")||"None"}</div></div></div>
- <div class="item"><div><b>No data yet (${aw.length})</b><div class="mu">${aw.map(x=>esc(x.u.name)).join(", ")||"None"}</div></div></div></details>
- <details><summary class="mu" style="cursor:pointer;margin:8px 0">Talktime report (highest talktime first)</summary>${dl2.length?`<div style="margin:8px 0"><button data-a="csvday">Download CSV</button></div>${rep2(dl2,{team:multi()})}`:`<p class="mu">No call data for this day yet.</p>`}</details>
- ${canEdit()?`<div style="margin-top:12px"><button data-a="entry">Add or change an entry</button></div>`:""}</div>`;
+const SUBS=[["att","Attendance","#6366f1"],["tt","TT report","#0ea5e9"],["lg","Login and logout","#10b981"],["gap","Gaps over 1 hour","#f59e0b"]];
+function dateBar(){const d0=TODAY(),d1=iso(addD(new Date(),-1)),d2=iso(addD(new Date(),-2)),b=(d,l)=>`<button class="${S.day===d?"pri":""}" data-a="setday" data-v="${d}">${l}</button>`;
+ return`<div class="card"><div class="row">${b(d0,"Today")}${b(d1,"Yesterday")}${b(d2,"Day before")}<input type="date" value="${S.day}" max="${d0}" data-c="day" style="width:auto"></div></div>`}
+function dataV(){
+ const L=members().map(u=>({u,ds:dayStatus(u.email,S.day)})),act=L.filter(x=>x.ds.st==="Present"||x.ds.st==="Halfday").length,
+  wc=L.filter(x=>x.ds.c),tot=wc.reduce((q,x)=>q+x.ds.c.talkSec,0),gaps=wc.filter(x=>(x.ds.c.breaks||[]).length).length;
+ const hero=`<div class="hero"><h2>${nice(S.day)}</h2><div class="sub2">${L.length} counsellors${multi()&&S.tf==="all"?" across "+scope().length+" teams":""}</div><div class="big"><div><b>${act} of ${L.length}</b><span>Active</span></div><div><b>${hm(tot)}</b><span>Total talktime (h:mm)</span></div><div><b>${wc.length?hm(Math.round(tot/wc.length)):"-"}</b><span>Average talktime</span></div><div><b>${gaps}</b><span>With gaps over 1 hr</span></div></div></div>`;
+ const pills=`<div class="sub">${SUBS.map(([k,l,c])=>`<button class="${S.sub===k?"on":""}" style="--tc:${c}" data-a="sub" data-v="${k}">${l}${k==="gap"&&gaps?" ("+gaps+")":""}</button>`).join("")}</div>`;
+ return dateBar()+hero+pills+missCard()+(S.sub==="tt"?ttV():S.sub==="lg"?lgV():S.sub==="gap"?breakCard():attV(L));
 }
+function attV(L){
+ const by=k=>L.filter(x=>x.ds.st===k),aw=L.filter(x=>x.ds.st==="Awaiting"||x.ds.st==="Future"),pd=L.filter(x=>x.ds.a&&x.ds.a.approval==="Pending"),
+  nm=x=>`<span class="nm">${esc(x.u.name)}${x.ds.c?` <small>${hm(x.ds.c.talkSec)}</small>`:""}${x.ds.up?` <small>approved</small>`:""}</span>`,
+  sec=(k,c)=>`<div class="card"><h2 style="border-color:var(--${c})">${LB[k]} (${by(k).length})</h2><div class="names">${by(k).map(nm).join("")||`<span class="mu">None</span>`}</div></div>`;
+ return`<div class="stat">${["Present","Halfday","Absent","Leave","Weekoff"].map(k=>`<div class="${CODE[k]}"><b>${by(k).length}</b><span>${LB[k]}</span></div>`).join("")}<div><b>${pd.length}</b><span>Pending</span></div><div><b>${aw.length}</b><span>No data</span></div></div>
+ ${sec("Present","P")}${sec("Halfday","H")}${sec("Absent","A")}${sec("Leave","L")}${sec("Weekoff","W")}
+ <div class="card"><h2>Pending requests (${pd.length})</h2><div class="names">${pd.map(x=>`<span class="nm">${esc(x.u.name)} <small>${LB[x.ds.a.status]}</small></span>`).join("")||`<span class="mu">None</span>`}</div></div>
+ <div class="card"><h2>No data yet (${aw.length})</h2><div class="names">${aw.map(x=>`<span class="nm">${esc(x.u.name)}</span>`).join("")||`<span class="mu">None</span>`}</div></div>
+ ${canEdit()?`<button data-a="entry">Add or change an entry</button>`:""}`;
+}
+function ttV(){const L=dayList();
+ return`<div class="card"><div class="row"><h2 class="sp">Talktime report</h2>${L.length?`<button data-a="csvday">Download CSV</button>`:""}</div><p class="mu">Highest talktime first. Effective call: over 45 sec. Effective connected call: over 2 min.</p>
+ ${L.length?`<div class="tw"><table><tr><th>Rank</th><th>Counsellor</th>${multi()?"<th>Team</th>":""}<th>Dialed calls</th><th>Effective (45 sec+)</th><th>Effective connected (2 min+)</th><th>Talktime</th></tr>${L.map((x,i)=>`<tr><td><span class="rk rk${Math.min(i+1,4)}">${i+1}</span></td><td>${esc(x.name)}</td>${multi()?`<td>${esc(tn(x.team))}</td>`:""}<td>${x.c.calls||0}</td><td>${x.c.ec||0}</td><td>${x.c.ecc||0}</td><td><b>${hm(x.c.talkSec)}</b></td></tr>`).join("")}</table></div>`:`<p class="mu">No call data for this day yet.</p>`}</div>`}
+function lgV(){const L=dayList().filter(x=>x.c.first!=null).sort((a,b)=>a.c.first-b.c.first);
+ return`<div class="card"><div class="row"><h2 class="sp">Login and logout report</h2>${L.length?`<button data-a="csvlg">Download CSV</button>`:""}</div><p class="mu">Login is the time of the first call of the day and logout is the time of the last call. Earliest login first.</p>
+ ${L.length?`<div class="tw"><table><tr><th>#</th><th>Counsellor</th>${multi()?"<th>Team</th>":""}<th>Login (first call)</th><th>Logout (last call)</th><th>Time between</th></tr>${L.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td>${multi()?`<td>${esc(tn(x.team))}</td>`:""}<td>${tm(x.c.first)}</td><td>${tm(x.c.last)}</td><td>${gt(x.c.last-x.c.first)}</td></tr>`).join("")}</table></div>`:`<p class="mu">No call data for this day yet.</p>`}</div>`}
 function missCard(){
  const ms=members(),ds=[1,2,3].map(i=>iso(addD(new Date(),-i))).filter(d=>ms.some(u=>dayStatus(u.email,d).st==="Awaiting"));
  return ds.length?`<div class="card"><h2>Call data missing</h2><p class="mu">No call file saved yet for: ${ds.slice().reverse().map(nice).join(", ")}.${canEdit()?" Use the Upload tab.":""}</p></div>`:"";
@@ -280,9 +304,10 @@ const sm=(rs,k)=>rs.reduce((a,r)=>a+r[k],0),avgOf=rs=>sm(rs,"base")>0?(Math.roun
 function repV(){
  const{n,cut,rows}=calc(),days=[...Array(n)].map((_,i)=>i+1),tot=k=>rows.reduce((s,r)=>s+r.c[k],0),mt=multi();
  const byTeam=mt&&S.tf==="all"?`<div class="card"><h2>By team</h2><div class="tw"><table><tr><th>Team</th><th>Members</th><th>Present</th><th>Half-day</th><th>Absent</th><th>Leave</th><th>Active %</th><th>Attendance %</th></tr>${scope().map(t=>{const rs=rows.filter(r=>r.u.team===t);if(!rs.length)return"";const s=k=>rs.reduce((a,r)=>a+r.c[k],0);return`<tr><td>${esc(tn(t))}</td><td>${rs.length}</td><td>${s("Present")}</td><td>${s("Halfday")}</td><td>${s("Absent")}</td><td>${s("Leave")}</td><td>${actOf(rs)}</td><td><b>${avgOf(rs)}</b></td></tr>`}).join("")}</table></div></div>`:"";
- return`<div class="card"><div class="row"><h2 class="sp">Reports</h2><button data-a="csv3">Download daily details (CSV)</button><input type="month" value="${S.month}" data-c="rmonth" style="width:auto"></div>
- <div class="stat"><div><b>${rows.length}</b><span>Members</span></div><div><b>${tot("Present")}</b><span>Present days</span></div><div><b>${tot("Halfday")}</b><span>Half-days</span></div><div><b>${tot("Absent")}</b><span>Absent days</span></div><div><b>${tot("Leave")}</b><span>Leave days</span></div><div><b>${actOf(rows)}</b><span>Active (all days)</span></div><div><b>${avgOf(rows)}</b><span>Attendance (excl. week off)</span></div></div>
- <p class="mu">Results come from the uploaded call data plus approved requests, up to ${cut?nice(S.month+"-"+pad(cut)):"the start of the month"}. Days with no uploaded data are not counted. Active % = (Present + half of Half-day) divided by counted days. Attendance % leaves week offs out.</p></div>
+ return`<div class="hero"><div class="row"><h2 class="sp">Reports</h2><input type="month" value="${S.month}" data-c="rmonth" style="width:auto"><button data-a="csv3">Download daily details (CSV)</button></div>
+ <div class="big"><div><b>${rows.length}</b><span>Counsellors</span></div><div><b>${actOf(rows)}</b><span>Active (all days)</span></div><div><b>${avgOf(rows)}</b><span>Attendance (excl. week off)</span></div><div><b>${tot("Present")}</b><span>Present days</span></div></div></div>
+ <div class="stat"><div class="P"><b>${tot("Present")}</b><span>Present days</span></div><div class="H"><b>${tot("Halfday")}</b><span>Half-days</span></div><div class="A"><b>${tot("Absent")}</b><span>Absent days</span></div><div class="L"><b>${tot("Leave")}</b><span>Leave days</span></div><div class="W"><b>${tot("Weekoff")}</b><span>Week off days</span></div></div>
+ <p class="mu" style="margin:0 0 14px">Results come from the uploaded call data plus approved requests, up to ${cut?nice(S.month+"-"+pad(cut)):"the start of the month"}. Days with no uploaded data are not counted. Active % = (Present + half of Half-day) divided by counted days. Attendance % leaves week offs out.</p>
  ${byTeam}${charts(rows,n)}
  <div class="card"><div class="row"><h2 class="sp">Member-wise</h2><button data-a="csv1">Download CSV</button></div><div class="tw"><table><tr><th>Member</th>${mt?"<th>Team</th>":""}<th>Present</th><th>of which approved</th><th>Half-day</th><th>Absent</th><th>Leave</th><th>Week off</th><th>Pending</th><th>No data</th><th>Active % (all days)</th><th>Attendance % (excl. week off)</th></tr>
  ${rows.map(r=>`<tr><td>${esc(r.u.name)}</td>${mt?`<td>${esc(tn(r.u.team))}</td>`:""}<td>${r.c.Present}</td><td>${r.up||""}</td><td>${r.c.Halfday}</td><td>${r.c.Absent}</td><td>${r.c.Leave}</td><td>${r.c.Weekoff}</td><td>${r.pend}</td><td>${r.un}</td><td>${r.act==null?"-":r.act+"%"}</td><td><b>${r.pct==null?"-":r.pct+"%"}</b></td></tr>`).join("")}</table></div></div>
@@ -290,16 +315,22 @@ function repV(){
  ${rows.map(r=>`<tr><td>${esc(r.u.name)}</td>${days.map(d=>{const k=S.month+"-"+pad(d),ds=dayStatus(r.u.email,k),pd=ds.a&&ds.a.approval==="Pending",ac=canEdit()?`data-a="entry" data-e="${esc(r.u.email)}" data-v="${k}"`:"";return`<td class="c ${CODE[ds.st]||"mu"} ${pd?"Pending":""}" ${ac}>${ds.st==="Pending"?"?":ds.up?"P*":CODE[ds.st]||"·"}</td>`}).join("")}</tr>`).join("")}
  <tr><td><b>Present per day</b></td>${days.map(d=>{const k=S.month+"-"+pad(d);return`<td>${rows.filter(r=>dayStatus(r.u.email,k).st==="Present").length||""}</td>`}).join("")}</tr></table></div></div>`;
 }
-function charts(rows,n){const days=[...Array(n)].map((_,i)=>i+1),tm2=rows.length||1,
- cnt=days.map(d=>{const k=S.month+"-"+pad(d);return rows.filter(r=>dayStatus(r.u.email,k).st==="Present").length});
- return`<div class="card"><h2>Present per day</h2><div class="bars">${cnt.map((c,i)=>`<div class="bar" style="height:${Math.round(c/tm2*100)}%" title="${i+1}: ${c}"></div>`).join("")}</div><div class="lab">${days.map(d=>`<span>${d%5===0||d===1?d:""}</span>`).join("")}</div></div>
- <div class="card"><h2>Attendance % by member</h2>${rows.filter(r=>r.pct!=null).sort((a,b)=>b.pct-a.pct).map(r=>`<div class="hb"><span>${esc(r.u.name)}</span><i><u style="width:${Math.min(100,r.pct)}%"></u></i><b>${r.pct}%</b></div>`).join("")||`<p class="mu">No data yet for this month.</p>`}</div>`}
+function charts(rows,n){
+ const days=[...Array(n)].map((_,i)=>i+1),m=rows.length||1,KS=["Present","Halfday","Leave","Weekoff","Absent"],
+  col={Present:"var(--P)",Halfday:"var(--H)",Leave:"var(--L)",Weekoff:"var(--W)",Absent:"var(--A)"},
+  cnt=days.map(d=>{const k=S.month+"-"+pad(d),c={Present:0,Halfday:0,Leave:0,Weekoff:0,Absent:0};rows.forEach(r=>{const x=dayStatus(r.u.email,k).st;if(c[x]!==undefined)c[x]++});return c}),
+  tot=KS.map(k=>rows.reduce((q,r)=>q+r.c[k],0)),sum=tot.reduce((a,b)=>a+b,0)||1,
+  leg=KS.map(k=>`<span><i class="sw" style="background:${col[k]}"></i>${LB[k]}</span>`).join(""),
+  pc=r=>r.pct>=90?"var(--P)":r.pct>=75?"var(--H)":"var(--L)";
+ return`<div class="card"><h2 style="border-color:var(--P)">How the month looks</h2><div class="mix">${KS.map((k,i)=>tot[i]?`<div style="flex:${tot[i]};background:${col[k]}" title="${LB[k]}: ${tot[i]}">${Math.round(tot[i]/sum*100)}%</div>`:"").join("")||`<div style="flex:1;background:var(--mu)">No data yet</div>`}</div><div class="leg">${leg}</div></div>
+ <div class="card"><h2 style="border-color:var(--ac)">Every day at a glance</h2><div class="bars2">${cnt.map((c,i)=>`<div class="sb" title="Day ${i+1}">${KS.map(k=>c[k]?`<u style="height:${c[k]/m*100}%;background:${col[k]}" title="${LB[k]}: ${c[k]}"></u>`:"").join("")}</div>`).join("")}</div><div class="lab">${days.map(d=>`<span>${d%5===0||d===1?d:""}</span>`).join("")}</div><div class="leg">${leg}</div></div>
+ <div class="card"><h2 style="border-color:var(--H)">Attendance % by counsellor</h2><div class="leg" style="margin:0 0 8px"><span><i class="sw" style="background:var(--P)"></i>90% or more</span><span><i class="sw" style="background:var(--H)"></i>75% to 90%</span><span><i class="sw" style="background:var(--L)"></i>below 75%</span></div>${rows.filter(r=>r.pct!=null).sort((a,b)=>b.pct-a.pct).map(r=>`<div class="hb"><span>${esc(r.u.name)}</span><i><u style="width:${Math.min(100,r.pct)}%;background:${pc(r)}"></u></i><b>${r.pct}%</b></div>`).join("")||`<p class="mu">No data yet for this month.</p>`}</div>`}
 function logV(){const L=F(S.log);return`<div class="card"><div class="row"><h2 class="sp">Activity log</h2><input type="month" value="${S.month}" data-c="rmonth" style="width:auto"></div>${L.length?L.map(l=>`<div class="item"><div><b>${esc(l.action)}</b>${l.email?", "+esc((S.users.find(u=>u.email===l.email)||{}).name||l.email):""}${l.date?", "+nice(l.date):""}${l.note?`<div class="mu">${esc(l.note)}</div>`:""}</div><div class="mu">${esc(l.by)}<br>${l.at?l.at.toDate().toLocaleString("en-IN"):""}</div></div>`).join(""):`<p class="mu">No activity this month.</p>`}</div>`}
 const idOf=x=>(x.dialerId||x.email).toLowerCase();
 const scopeMembers=()=>S.users.filter(x=>x.role==="member"&&x.active!==false&&(me.role==="admin"?actTeams().includes(x.team):x.team===me.team));
 function uploadV(){
  const u=S.up,msg=S.upmsg?`<div class="msg">${esc(S.upmsg)}</div>`:"";
- const head=`<div class="card"><h2>Upload daily call file</h2><p class="mu">Choose the dialer CSV. It is read on your computer. Phone numbers and call rows are never uploaded. Only each counsellor's daily talktime and effective calls are saved.</p><input type="file" accept=".csv,text/csv" data-c="file"></div>${msg}`;
+ const head=`<div class="card"><h2 style="border-color:#10b981">Upload daily call file</h2><p class="mu"><b>1.</b> Choose the file. <b>2.</b> Check the preview and the talktime report. <b>3.</b> Click Save results. A file can hold one day or several days, and each day is saved on its own date.</p><p class="mu">Choose the dialer CSV. It is read on your computer. Phone numbers and call rows are never uploaded. Only each counsellor's daily talktime and effective calls are saved.</p><input type="file" accept=".csv,text/csv" data-c="file"></div>${msg}`;
  if(!u)return head;
  const mm=scopeMembers(),set=new Set(mm.map(idOf)),rows=[];
  u.dates.forEach(d=>mm.forEach(x=>{const a=u.agg.get(idOf(x)+"|"+d),c={talkSec:a?a.talk:0,ec:a?a.ec:0,ecc:a?a.ecc:0,calls:a?a.calls:0,first:a?a.first:null,last:a?a.last:null,breaks:a?a.breaks:[]};rows.push({x,d,c,t:tier(c)})}));
@@ -405,6 +436,8 @@ const act={
    p.upd.forEach(x=>ops.push([doc(db,"users",x.mail),{team:tid(x.k),...(x.dialer?{dialerId:x.dialer}:{})},true]));
    for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(([r,d,m])=>m?b.set(r,d,{merge:true}):b.set(r,d));await b.commit()}
    S.imp=null;await go();toast(`Imported ${all.length} members.`)}catch(e){toast("Import failed: "+e.code)}},
+ sub:d=>{S.sub=d.v;render()},
+ csvlg:()=>dl(`login-logout-${S.day}.csv`,[["Counsellor","Email","Team","Login (first call)","Logout (last call)","Time between"],...dayList().filter(x=>x.c.first!=null).sort((a,b)=>a.c.first-b.c.first).map(x=>[x.name,x.email,tn(x.team),tm(x.c.first),tm(x.c.last),gt(x.c.last-x.c.first)])]),
  csvday:()=>talkCsv(`talktime-report-${S.day}.csv`,dayList()),
  csvup:()=>{const u=S.up,mm=scopeMembers(),L=[];u.dates.forEach(d=>mm.forEach(x=>{const a=u.agg.get(idOf(x)+"|"+d);if(a)L.push({name:x.name,email:x.email,team:x.team,c:{talkSec:a.talk,ec:a.ec,ecc:a.ecc,calls:a.calls,first:a.first,last:a.last,breaks:a.breaks}})}));talkCsv(`talktime-report-${u.dates.join("_")}.csv`,L.sort((a,b)=>b.c.talkSec-a.c.talkSec))},
  upsave:async()=>{const u=S.up,mm=scopeMembers();if(!u||!mm.length)return;
