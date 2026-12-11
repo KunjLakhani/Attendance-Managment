@@ -349,7 +349,7 @@ function memV(){
  return`<div class="card"><h2>Add a member</h2>${me.role==="admin"?`<label>Team</label><select data-c="mt">${at.map(t=>`<option value="${t}" ${t===mt?"selected":""}>${esc(tn(t))}</option>`).join("")}</select>`:`<p class="mu">Team: ${esc(tn(mt))}</p>`}
  <label>Name</label><input id="nn"><label>Google email address</label><input id="ne" type="email" placeholder="name@gmail.com">
  <div style="margin-top:12px"><button class="pri" data-a="adduser" data-t="${mt}">Add member</button></div></div>
- <div class="card"><h2>Members of ${esc(tn(mt))} (${ms.length})</h2>${me.role==="admin"&&ms.length?`<div class="row" style="margin-bottom:8px"><button data-a="lgteam" data-v="on" data-t="${mt}">Allow login for this whole team</button><button data-a="lgteam" data-v="off" data-t="${mt}">Turn login off for this whole team</button></div><p class="mu">${ms.filter(u=>u.loginOff).length} of ${ms.length} have login off.</p>`:""}${ms.map(u=>`<div class="item"><div><b>${esc(u.name)}</b>${u.loginOff?` <span class="chip W">login off</span>`:""}<div class="mu">${esc(u.email)}${u.dialerId?", dialer ID: "+esc(u.dialerId):""}</div></div><div class="row">${me.role==="admin"?`<button data-a="lgtog" data-e="${esc(u.email)}">${u.loginOff?"Allow login":"Turn login off"}</button>`:""}<button data-a="viewas" data-e="${esc(u.email)}">View as</button><button data-a="uedit" data-e="${esc(u.email)}">Edit</button><button data-a="tog" data-e="${esc(u.email)}">${u.active===false?"Reactivate":"Deactivate"}</button><button class="no" data-a="udel" data-e="${esc(u.email)}">Delete</button></div></div>`).join("")||`<p class="mu">No members yet.</p>`}</div>`;
+ <div class="card"><h2>Members of ${esc(tn(mt))} (${ms.length})</h2>${me.role==="admin"&&ms.length?`<div class="row" style="margin-bottom:8px"><button data-a="lgteam" data-v="on" data-t="${mt}">Allow login for this whole team</button><button data-a="lgteam" data-v="off" data-t="${mt}">Turn login off for this whole team</button></div><p class="mu">${ms.filter(u=>u.loginOff).length} of ${ms.length} have login off.</p>`:""}${ms.map(u=>`<div class="item"><div><b>${esc(u.name)}</b>${u.loginOff?` <span class="chip W">login off</span>`:""}<div class="mu">${esc(u.email)}${u.dialerId?", dialer ID: "+esc(u.dialerId):""}</div></div><div class="row">${me.role==="admin"?`<button data-a="lgtog" data-e="${esc(u.email)}">${u.loginOff?"Allow login":"Turn login off"}</button><button data-a="lgmail" data-e="${esc(u.email)}">Change login ID</button>`:""}<button data-a="viewas" data-e="${esc(u.email)}">View as</button><button data-a="uedit" data-e="${esc(u.email)}">Edit</button><button data-a="tog" data-e="${esc(u.email)}">${u.active===false?"Reactivate":"Deactivate"}</button><button class="no" data-a="udel" data-e="${esc(u.email)}">Delete</button></div></div>`).join("")||`<p class="mu">No members yet.</p>`}</div>`;
 }
 function admV(){
  const at=actTeams(),mg=S.users.filter(u=>u.role==="manager").sort((a,b)=>a.name.localeCompare(b.name)),sr=S.users.filter(u=>u.role==="senior").sort((a,b)=>a.name.localeCompare(b.name)),
@@ -437,6 +437,17 @@ const act={
    for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(([r,d,m])=>m?b.set(r,d,{merge:true}):b.set(r,d));await b.commit()}
    S.imp=null;await go();toast(`Imported ${all.length} members.`)}catch(e){toast("Import failed: "+e.code)}},
  sub:d=>{S.sub=d.v;render()},
+ lgmail:async d=>{const u=S.users.find(x=>x.email===d.e);if(!u)return;
+  const ne=(prompt("New login email (the Google account this person will sign in with)",u.email)||"").trim().toLowerCase();
+  if(!ne||ne===u.email)return;
+  if(!/^\S+@\S+\.\S+$/.test(ne))return toast("Enter a valid email address.");
+  if(S.users.some(x=>x.email===ne))return toast("That email is already in the system.");
+  if(!confirm(`Change the login for ${u.name} from ${u.email} to ${ne}? Their saved attendance and call data move with them.${u.dialerId?"":" Their dialer ID stays "+u.email+"."}`))return;
+  try{const[c,a]=await Promise.all([getDocs(query(collection(db,"calls"),where("email","==",u.email))),getDocs(query(collection(db,A),where("email","==",u.email)))]);
+   await setDoc(doc(db,"users",ne),{...u,email:ne,dialerId:u.dialerId||u.email});
+   const ops=[];c.docs.forEach(q=>{const x=q.data();ops.push([doc(db,"calls",ne+"_"+x.date),{...x,email:ne}],[q.ref])});a.docs.forEach(q=>{const x=q.data();ops.push([doc(db,A,ne+"_"+x.date),{...x,email:ne}],[q.ref])});
+   for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(([r,dt])=>dt?b.set(r,dt):b.delete(r));await b.commit()}
+   await deleteDoc(doc(db,"users",u.email));await go();toast("Login changed to "+ne+".")}catch(e){toast("Could not change: "+e.code)}},
  lgtog:async d=>{const u=S.users.find(x=>x.email===d.e);if(!u)return;try{await updateDoc(doc(db,"users",d.e),{loginOff:!u.loginOff});await go()}catch(e){toast("Failed: "+e.code)}},
  lgteam:async d=>{const on=d.v==="on",ms=S.users.filter(u=>u.role==="member"&&u.team===d.t);if(!ms.length)return;
   if(!confirm(`${on?"Allow login for":"Turn login off for"} all ${ms.length} members of ${tn(d.t)}?`))return;
