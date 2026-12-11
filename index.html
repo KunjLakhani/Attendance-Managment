@@ -122,13 +122,13 @@ function parseSheet(t){
  return{ok,rows}}
 function planImport(rows,teams,users){
  const ex=new Map(teams.map(t=>[nk(t.name),t])),have=new Map(users.map(u=>[u.email,u])),out={add:[],upd:[],skip:[],newTeams:new Map()},seen=new Set();
- rows.forEach(r=>{const mail=r.mail||r.uid,uid=r.uid||r.mail;
+ rows.forEach(r=>{const mail=r.mail||r.uid,uid=r.uid||r.mail,off=!r.mail;
   if(!/^\S+@\S+\.\S+$/.test(mail)||!r.team){out.skip.push([mail||"(blank)","missing or invalid email or team"]);return}
   if(seen.has(mail)){out.skip.push([mail,"listed twice in the sheet"]);return}seen.add(mail);
   const k=nk(r.team),old=have.get(mail);
   if(old&&old.role!=="member"){out.skip.push([mail,"already a "+old.role]);return}
   if(!ex.has(k)&&!out.newTeams.has(k))out.newTeams.set(k,r.team);
-  const x={mail,uid,team:r.team,k,old,dialer:uid!==mail?uid:""};
+  const x={mail,uid,team:r.team,k,old,dialer:uid!==mail?uid:"",off};
   (old?out.upd:out.add).push(x)});
  return out}
 /*PURE-END*/
@@ -149,10 +149,10 @@ const toast=m=>{S.msg=m;render()};
 onAuthStateChanged(auth,async u=>{
  me=null;
  if(!u){$("#who").innerHTML="";return login()}
- const email=u.email.toLowerCase();
+ const email=u.email.toLowerCase();let off=false;
  if(email===ADMIN)me={email,name:u.displayName||"Admin",role:"admin"};
- else{try{const d=await getDoc(doc(db,"users",email));if(d.exists()&&d.data().active!==false){const x=d.data();if((x.role==="member"||x.role==="manager")&&x.team||x.role==="senior")me={...x,email}}}catch(e){}}
- if(!me)return app.innerHTML=`<div class="card"><h2>Not registered</h2><p>${esc(email)} has not been added yet, or has no team assigned. Ask your manager to add this email, then sign in again.</p><button data-a="out">Sign out</button></div>`;
+ else{try{const d=await getDoc(doc(db,"users",email));if(d.exists()&&d.data().active!==false){const x=d.data();if(x.loginOff)off=true;else if((x.role==="member"||x.role==="manager")&&x.team||x.role==="senior")me={...x,email}}}catch(e){}}
+ if(!me)return app.innerHTML=off?`<div class="card"><h2>Not available yet</h2><p>Access for ${esc(email)} has not been switched on yet. Your manager will tell you when your team goes live.</p><button data-a="out">Sign out</button></div>`:`<div class="card"><h2>Not registered</h2><p>${esc(email)} has not been added yet, or has no team assigned. Ask your manager to add this email, then sign in again.</p><button data-a="out">Sign out</button></div>`;
  S.tab="data";S.sub="att";S.mtab="cal";S.tf="all";
  go();
 });
@@ -349,7 +349,7 @@ function memV(){
  return`<div class="card"><h2>Add a member</h2>${me.role==="admin"?`<label>Team</label><select data-c="mt">${at.map(t=>`<option value="${t}" ${t===mt?"selected":""}>${esc(tn(t))}</option>`).join("")}</select>`:`<p class="mu">Team: ${esc(tn(mt))}</p>`}
  <label>Name</label><input id="nn"><label>Google email address</label><input id="ne" type="email" placeholder="name@gmail.com">
  <div style="margin-top:12px"><button class="pri" data-a="adduser" data-t="${mt}">Add member</button></div></div>
- <div class="card"><h2>Members of ${esc(tn(mt))} (${ms.length})</h2>${ms.map(u=>`<div class="item"><div><b>${esc(u.name)}</b><div class="mu">${esc(u.email)}${u.dialerId?", dialer ID: "+esc(u.dialerId):""}</div></div><div class="row"><button data-a="viewas" data-e="${esc(u.email)}">View as</button><button data-a="uedit" data-e="${esc(u.email)}">Edit</button><button data-a="tog" data-e="${esc(u.email)}">${u.active===false?"Reactivate":"Deactivate"}</button><button class="no" data-a="udel" data-e="${esc(u.email)}">Delete</button></div></div>`).join("")||`<p class="mu">No members yet.</p>`}</div>`;
+ <div class="card"><h2>Members of ${esc(tn(mt))} (${ms.length})</h2>${me.role==="admin"&&ms.length?`<div class="row" style="margin-bottom:8px"><button data-a="lgteam" data-v="on" data-t="${mt}">Allow login for this whole team</button><button data-a="lgteam" data-v="off" data-t="${mt}">Turn login off for this whole team</button></div><p class="mu">${ms.filter(u=>u.loginOff).length} of ${ms.length} have login off.</p>`:""}${ms.map(u=>`<div class="item"><div><b>${esc(u.name)}</b>${u.loginOff?` <span class="chip W">login off</span>`:""}<div class="mu">${esc(u.email)}${u.dialerId?", dialer ID: "+esc(u.dialerId):""}</div></div><div class="row">${me.role==="admin"?`<button data-a="lgtog" data-e="${esc(u.email)}">${u.loginOff?"Allow login":"Turn login off"}</button>`:""}<button data-a="viewas" data-e="${esc(u.email)}">View as</button><button data-a="uedit" data-e="${esc(u.email)}">Edit</button><button data-a="tog" data-e="${esc(u.email)}">${u.active===false?"Reactivate":"Deactivate"}</button><button class="no" data-a="udel" data-e="${esc(u.email)}">Delete</button></div></div>`).join("")||`<p class="mu">No members yet.</p>`}</div>`;
 }
 function admV(){
  const at=actTeams(),mg=S.users.filter(u=>u.role==="manager").sort((a,b)=>a.name.localeCompare(b.name)),sr=S.users.filter(u=>u.role==="senior").sort((a,b)=>a.name.localeCompare(b.name)),
@@ -432,11 +432,15 @@ const act={
    for(const[k,name]of p.newTeams){const d=await addDoc(collection(db,"teams"),{name,active:true});ids.set(k,d.id)}
    for(const t of ex.values())if(t.active===false&&all.some(x=>x.k===nk(t.name)))await updateDoc(doc(db,"teams",t.id),{active:true});
    const tid=k=>ids.get(k)||ex.get(k).id,ops=[];
-   p.add.forEach(x=>ops.push([doc(db,"users",x.mail),{name:impName(x),email:x.mail,team:tid(x.k),role:"member",active:true,...(x.dialer?{dialerId:x.dialer}:{})},false]));
-   p.upd.forEach(x=>ops.push([doc(db,"users",x.mail),{team:tid(x.k),...(x.dialer?{dialerId:x.dialer}:{})},true]));
+   p.add.forEach(x=>ops.push([doc(db,"users",x.mail),{name:impName(x),email:x.mail,team:tid(x.k),role:"member",active:true,...(x.dialer?{dialerId:x.dialer}:{}),...(x.off?{loginOff:true}:{})},false]));
+   p.upd.forEach(x=>ops.push([doc(db,"users",x.mail),{team:tid(x.k),loginOff:x.off,...(x.dialer?{dialerId:x.dialer}:{})},true]));
    for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(([r,d,m])=>m?b.set(r,d,{merge:true}):b.set(r,d));await b.commit()}
    S.imp=null;await go();toast(`Imported ${all.length} members.`)}catch(e){toast("Import failed: "+e.code)}},
  sub:d=>{S.sub=d.v;render()},
+ lgtog:async d=>{const u=S.users.find(x=>x.email===d.e);if(!u)return;try{await updateDoc(doc(db,"users",d.e),{loginOff:!u.loginOff});await go()}catch(e){toast("Failed: "+e.code)}},
+ lgteam:async d=>{const on=d.v==="on",ms=S.users.filter(u=>u.role==="member"&&u.team===d.t);if(!ms.length)return;
+  if(!confirm(`${on?"Allow login for":"Turn login off for"} all ${ms.length} members of ${tn(d.t)}?`))return;
+  try{for(let i=0;i<ms.length;i+=400){const b=writeBatch(db);ms.slice(i,i+400).forEach(u=>b.update(doc(db,"users",u.email),{loginOff:!on}));await b.commit()}await go();toast(on?"Login allowed for the team.":"Login turned off for the team.")}catch(e){toast("Failed: "+e.code)}},
  csvlg:()=>dl(`login-logout-${S.day}.csv`,[["Counsellor","Email","Team","Login (first call)","Logout (last call)","Time between"],...dayList().filter(x=>x.c.first!=null).sort((a,b)=>a.c.first-b.c.first).map(x=>[x.name,x.email,tn(x.team),tm(x.c.first),tm(x.c.last),gt(x.c.last-x.c.first)])]),
  csvday:()=>talkCsv(`talktime-report-${S.day}.csv`,dayList()),
  csvup:()=>{const u=S.up,mm=scopeMembers(),L=[];u.dates.forEach(d=>mm.forEach(x=>{const a=u.agg.get(idOf(x)+"|"+d);if(a)L.push({name:x.name,email:x.email,team:x.team,c:{talkSec:a.talk,ec:a.ec,ecc:a.ecc,calls:a.calls,first:a.first,last:a.last,breaks:a.breaks}})}));talkCsv(`talktime-report-${u.dates.join("_")}.csv`,L.sort((a,b)=>b.c.talkSec-a.c.talkSec))},
@@ -459,11 +463,11 @@ async function readImp(f){
 function impPreview(){
  const p=planImport(S.imp,S.teams,S.users),all=[...p.add,...p.upd],by={};
  all.forEach(x=>{by[x.k]=by[x.k]||{name:x.team,n:0,nw:p.newTeams.has(x.k)};by[x.k].n++});
- return`<div class="stat" style="margin-top:12px"><div><b>${p.add.length}</b><span>New members</span></div><div><b>${p.upd.length}</b><span>Existing, team updated</span></div><div><b>${p.newTeams.size}</b><span>Teams to create</span></div><div><b>${all.filter(x=>x.dialer).length}</b><span>With a different dialer ID</span></div><div><b>${p.skip.length}</b><span>Skipped</span></div></div>
+ return`<div class="stat" style="margin-top:12px"><div><b>${p.add.length}</b><span>New members</span></div><div><b>${p.upd.length}</b><span>Existing, team updated</span></div><div><b>${p.newTeams.size}</b><span>Teams to create</span></div><div><b>${all.filter(x=>x.dialer).length}</b><span>With a different dialer ID</span></div><div><b>${all.filter(x=>x.off).length}</b><span>Login off (no MAIL ID)</span></div><div><b>${p.skip.length}</b><span>Skipped</span></div></div>
  ${Object.values(by).map(t=>`<div class="item"><div><b>${esc(t.name)}</b>${t.nw?` <span class="mu">(new team)</span>`:""}</div><div class="mu">${t.n} members</div></div>`).join("")}
  ${p.skip.length?`<p class="mu">Skipped: ${p.skip.map(x=>esc(x[0])+" ("+x[1]+")").join("; ")}</p>`:""}
  <div style="margin-top:12px"><button class="pri" data-a="impgo" ${all.length?"":"disabled"}>Import ${all.length} members</button></div>`}
-const impCard=()=>`<div class="card"><h2>Import members from a team sheet</h2><p class="mu">Choose a CSV with the columns USER ID, MAIL ID and TEAM NAME. Teams that do not exist yet are created, and each person is added to their team. If USER ID differs from MAIL ID, USER ID is saved as the Dialer ID.${S.up?"":" Tip: read the daily call file in the Upload tab first, so names are filled in from it."}</p><input type="file" accept=".csv,text/csv" data-c="impfile">${S.imp?impPreview():""}</div>`;
+const impCard=()=>`<div class="card"><h2>Import members from a team sheet</h2><p class="mu">Choose a CSV with the columns USER ID, MAIL ID and TEAM NAME. Teams that do not exist yet are created, and each person is added to their team. A row with a blank MAIL ID is added with login switched off: their call data is saved and reported, but they cannot sign in. If USER ID differs from MAIL ID, USER ID is saved as the Dialer ID.${S.up?"":" Tip: read the daily call file in the Upload tab first, so names are filled in from it."}</p><input type="file" accept=".csv,text/csv" data-c="impfile">${S.imp?impPreview():""}</div>`;
 const dateNote=u=>`<p class="mu">${u.dates.map(d=>nice(d)+": "+[...u.agg.keys()].filter(k=>k.endsWith("|"+d)).length+" counsellors with calls").join(". ")}.${u.dates.length>1?" Each date is saved as its own day.":""}${u.dates.includes(TODAY())?" Today's data is not complete until the day ends, so upload again tomorrow to correct it.":""}</p>`;
 async function readFile(f){
  if(!f)return;
